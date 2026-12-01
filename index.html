@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Japan & Korea reisapp v2</title>
+<meta name="theme-color" content="#1d2b53">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Japan 2027">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* VOICE: rustig, praktisch, een reisgenoot in je broekzak
+   IDEA: het pelgrimsstempelboekje (goshuincho): elke dag een pagina, gedaan = rood stempel
+   PICTURE: de dagkaart met grote datum en een rood plaatsstempel in kanji/hangul
+   COLOUR+TYPE: wit + ai-indigo, shu-vermiljoen als accent; Zen Kaku Gothic + Shippori Mincho
+   LAYOUT: dagkaart, dagenstrook, filters, lijst met ideeën; één kolom, mobiel eerst */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1322);--ink:light-dark(#171c2c,#e9ebf3);--mute:light-dark(#5d6478,#9aa1b6);
+--ai:light-dark(#1d2b53,#22325f);--ai2:light-dark(#eef1f8,#161d33);--line:light-dark(#e2e5ee,#262e47);
+--shu:light-dark(#d23a24,#ff6a50);--card:light-dark(#ffffff,#141a2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header.top{background:var(--ai);color:#fff;padding:14px 0 72px}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:700;font-size:15px;letter-spacing:.02em;opacity:.92}
+.sync{font-size:13px;opacity:.8;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#9aa1b6}.dot.ok{background:#5fd39a}.dot.warn{background:#ffb84d}
+.ticket{position:relative;margin-top:-58px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 20px 18px;box-shadow:0 10px 30px -12px rgba(16,24,48,.35);overflow:hidden}
+.ticket::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(90deg,var(--shu) 0 18px,transparent 18px 26px);opacity:.85}
+.tk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+.wd{font-size:14px;color:var(--mute);font-weight:500}
+.date{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:clamp(38px,9vw,52px);line-height:1.02;margin:2px 0 6px}
+.place{font-size:22px;font-weight:700;line-height:1.2;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:14px;color:var(--mute)}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--ai2);border-radius:99px;padding:3px 10px;color:var(--ink);font-size:13px}
+.stamp{width:104px;height:104px;border-radius:50%;border:4px solid var(--shu);color:var(--shu);display:grid;place-items:center;text-align:center;transform:rotate(-8deg);font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:28px;line-height:1.05;padding:8px;position:relative;opacity:.92}
+.stamp::before{content:"";position:absolute;inset:5px;border-radius:50%;border:1.5px solid var(--shu);opacity:.55}
+.stamp.sm{font-size:22px}
+.note{margin:14px 0 2px;padding:12px 14px;background:var(--ai2);border-radius:12px;font-size:15px}
+.note b{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-bottom:2px}
+.pg{display:grid;gap:0;margin-top:12px;border-top:1px solid var(--line)}
+.pgr{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.pgk{font-weight:700;color:var(--shu);font-size:13px;padding-top:2px}
+.stay{margin-top:10px;font-size:14px;color:var(--mute)}.stay b{color:var(--ink);font-weight:700;margin-right:4px}.stay a{color:var(--shu);font-weight:500}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:15px}
+.btn.pri{background:var(--shu);border-color:var(--shu);color:#fff}
+.btn.ghost{background:transparent}
+.prog{margin-top:12px;height:8px;border-radius:9px;background:var(--ai2);overflow:hidden}.prog i{display:block;height:100%;background:var(--shu);border-radius:9px;transition:width .4s}
+.progt{font-size:13px;color:var(--mute);margin-top:4px}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 2px 8px;scrollbar-width:thin}
+.chipd{flex:none;scroll-snap-align:center;width:72px;min-height:72px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;text-align:center;padding:6px 4px;line-height:1.15}
+.chipd .n{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:22px}
+.chipd .m{font-size:11px;color:var(--mute)}
+.chipd .p{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px}
+.chipd.on{background:var(--ai);color:#fff;border-color:var(--ai)}.chipd.on .m{color:#c9d0e6}
+.chipd.today{box-shadow:inset 0 0 0 2px var(--shu)}
+.chipd.split{border-left:3px solid var(--shu)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.f{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px;display:inline-flex;align-items:center;gap:7px}
+.f.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cd{width:9px;height:9px;border-radius:50%;flex:none}
+.c-t{background:var(--shu)}.c-n{background:#2f9e62}.c-e{background:#e0962b}.c-w{background:#7a5bc2}.c-p{background:#6b7489}
+h2{font-size:18px;margin:22px 0 8px}
+.list{display:grid;gap:10px}
+.idea{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 10px;position:relative}
+.ck{width:44px;height:44px;border-radius:50%;border:2px dashed var(--line);background:transparent;display:grid;place-items:center;font-family:"Shippori Mincho B1",serif;font-weight:800;color:transparent;font-size:18px;transition:transform .15s}
+.ck:hover{border-color:var(--shu)}
+.idea.done .ck{border:2.5px solid var(--shu);color:var(--shu);transform:rotate(-10deg)}
+.idea h3{margin:0;font-size:16px;line-height:1.3;display:flex;gap:8px;align-items:baseline}
+.idea h3 .cd{position:relative;top:-1px}
+.idea p{margin:4px 0 0;font-size:15px;color:var(--ink)}
+.idea.done h3{color:var(--mute)}
+.idea.done p{display:none}
+.sub{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:13px;color:var(--mute)}
+.sub a{color:var(--shu);text-decoration:none;font-weight:500}.sub a:hover{text-decoration:underline}
+.delx{background:none;border:0;color:var(--mute);font-size:13px;padding:0;text-decoration:underline}
+details.done-box{margin-top:14px}
+details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:44px;display:flex;align-items:center}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card);margin-top:12px;display:grid;gap:10px}
+.panel label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.panel select,.panel input,.panel textarea{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.panel textarea{min-height:72px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.empty{color:var(--mute);font-size:15px;padding:10px 2px}
+.hint{font-size:13px;color:var(--mute);margin:18px 0 40px;line-height:1.5}
+.ov{display:grid;gap:6px;margin-top:8px}
+.ovr{display:grid;grid-template-columns:minmax(0,1fr) 120px 52px;gap:10px;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ovr .b{height:7px;border-radius:9px;background:var(--ai2);overflow:hidden}.ovr .b i{display:block;height:100%;background:var(--shu)}
+.ovr .v{text-align:right;color:var(--mute);white-space:nowrap}
+.ovr button{background:none;border:0;text-align:left;padding:0;font-weight:500;min-height:32px}
+@media(max-width:480px){.stamp{width:84px;height:84px;font-size:22px}.stamp.sm{font-size:17px}.ovr{grid-template-columns:minmax(0,1fr) 80px 46px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
+<main class="wrap">
+  <section class="ticket" id="ticket" aria-live="polite"></section>
+  <nav class="strip" id="strip" aria-label="Dagen"></nav>
+  <div class="filters" id="filters" role="group" aria-label="Soort idee"></div>
+  <section id="ideas"></section>
+  <section id="addbox"></section>
+  <section id="overview"></section>
+  <p class="hint">Het schema volgt Programma Japan vs 1.1; het ochtend-, middag- en avondprogramma is een voorstel. Met ‘Dag aanpassen’ verander je de plaats, notities en het programma. In deze webversie worden vinkjes, wijzigingen en eigen ideeën op dit toestel bewaard (niet gedeeld). Ideeën zijn per plaats: wat je in Kyoto afvinkt, staat op alle Kyoto-dagen als gedaan.</p>
+</main>
+<script>
+{
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const CATS={t:'Tempels & cultuur',n:'Wandelen & natuur',e:'Eten',w:'Winkelen',p:'Praktisch'};
+const L={
+flight:{n:'Onderweg',s:'Vlucht',k:'旅'},
+tokyo:{n:'Tokyo',k:'東京',stay:'Shinjuku 5-room',src:'Booking',url:'https://www.booking.com/hotel/jp/shokatu.nl.html'},
+nakatsugawa:{n:'Nakatsugawa · Magome',s:'Magome',k:'馬籠',stay:'Nagataki',src:'Booking',url:'https://www.booking.com/hotel/jp/nagataki.nl.html'},
+kyoto:{n:'Kyoto',k:'京都',stay:'Samurai Suite 1',src:'Booking',url:'https://www.booking.com/hotel/jp/samurai-suite-1-kyoto.nl.html'},
+osaka:{n:'Osaka',k:'大阪',stay:'Woning (Airbnb)',src:'Airbnb',url:'https://www.airbnb.nl/rooms/1644907897795332015'},
+koyasan:{n:'Koyasan',k:'高野山',stay:'Shojoshin-in (tempel)',src:'Vereniging'},
+naoshima:{n:'Naoshima',k:'直島',stay:'One Rest Private House',src:'Booking',url:'https://www.booking.com/hotel/jp/one-rest.nl.html'},
+hiroshima:{n:'Hiroshima',k:'広島',stay:'Clio Matoba',src:'Booking',url:'https://www.booking.com/hotel/jp/fully-equipped-studio-getaway.nl.html'},
+miyajima:{n:'Miyajima',k:'宮島',stay:'Sakuraya',src:'Booking',url:'https://www.booking.com/hotel/jp/sakuraya.nl.html'},
+nagasaki:{n:'Nagasaki',k:'長崎',stay:'Candeo Hotels',src:'Booking',url:'https://www.booking.com/hotel/jp/candeo-hotels-nagasaki.nl.html'},
+beppu:{n:'Beppu',k:'別府',stay:'Kunisakisou',src:'Booking',url:'https://www.booking.com/hotel/jp/kunisakisou.nl.html'},
+fukuoka:{n:'Fukuoka',k:'福岡',stay:'Kamer in Fukuoka (Airbnb)',src:'Airbnb',url:'https://www.airbnb.com/l/ZnJafXkI'},
+busan:{n:'Busan',k:'부산',kr:1,stay:'Luna Sky Dome (루나스카이돔)',src:'Booking',url:'https://www.booking.com/hotel/kr/runaseukaidom.nl.html'},
+gyeongju:{n:'Gyeongju',k:'경주',kr:1,stay:'Hyuhyudang',src:'Booking',url:'https://www.booking.com/hotel/kr/hyuhyudang-hyuhyudang.nl.html'},
+seoul:{n:'Seoul',k:'서울',kr:1,stay:'Stay 42 Dongmyo',src:'Booking',url:'https://www.booking.com/hotel/kr/seutei42-dongmyo.nl.html'}};
+/* [datum, plaats, reis/notitie, ochtend, middag, avond, extra plaatsen voor ideeën] */
+const D=[
+['2027-03-25','flight','Vlucht Amsterdam → Tokyo.','Laatste dingen inpakken: paspoorten, Visit Japan Web-QR, Suica in Apple Wallet.','Naar Schiphol en vertrek.','Slapen in het vliegtuig, horloge alvast op Japanse tijd (+8 uur).'],
+['2027-03-26','tokyo','Aankomst rond 20:20.','Nog in de lucht.','Landing in de loop van de middag/avond.','Naar Shinjuku: Narita Express (±1,5 u) of vanaf Haneda ±45 min. Iets lichts uit een konbini of een kom ramen bij het hotel, en vroeg slapen.'],
+['2027-03-27','tokyo','Zaterdag, rond de kersenbloei: overal druk, begin vroeg.','Vóór 8:00 naar Senso-ji in Asakusa, dan Nakamise-dori als de winkeltjes opengaan. Ontbijt in Asakusa.','Ginza-lijn (5 min) naar Ueno-park voor de bloesem; daarna metro naar Kudanshita voor Chidorigafuchi langs de slotgracht. Roeiboot: reken op een rij.','Terug naar Shinjuku: Omoide Yokocho voor yakitori, eventueel Golden Gai. Niet te laat, de jetlag telt nog.','tokyo'],
+['2027-03-28','tokyo','Zondag.','Meiji Jingu bij opening (zonsopkomst), daarna Harajuku: Takeshita-dori en de rustiger Omotesando.','Akihabara: op zondagmiddag is de hoofdstraat vaak autovrij. Elektronica, retro-games, anime.','Shibuya Sky bij zonsondergang (rond 18:00, tijdslot vooraf boeken), daarna de oversteek bij Shibuya en eten in Shibuya.'],
+['2027-03-29','tokyo','Dagtocht Kamakura & Enoshima (±1 uur per trein). Alternatief: Hakone.','Shonan-Shinjuku-lijn naar Kita-Kamakura: Engaku-ji, dan lopen naar Kencho-ji en Tsurugaoka Hachimangu (met de kersenlaan Dankazura).','Enoden-treintje naar Hase: de grote Boeddha en Hase-dera. Door naar Enoshima: heiligdommen, grotten, uitzicht.','Zonsondergang op Enoshima (bij helder weer de Fuji), Odakyu-lijn direct terug naar Shinjuku (±1 u 15).'],
+['2027-03-30','tokyo','Dinsdag.','teamLab Planets in Toyosu met het eerste tijdslot (vooraf boeken).','Lunch op de Tsukiji Outer Market, wandelen door Ginza naar de Oostelijke paleistuinen (gratis; op maandag en vrijdag dicht, vandaag open).','Roppongi: Mori Art Museum en Tokyo City View (laat open), diner in Roppongi Hills.'],
+['2027-03-31','tokyo','Rustigere dag.','Nakameguro vroeg: de Meguro-rivier onder de kersen, vóór de drukte.','Daikanyama (T-Site boekwinkel, boetiekjes) en Ebisu; ’s middags ontspannen, bijvoorbeeld Shinjuku Gyoen (in de bloesemtijd elke dag open).','Terug naar Nakameguro: de rivier met lantaarns, en daar eten.'],
+['2027-04-01','tokyo','Laatste dag Tokyo. Stuur vandaag de koffers met takkyubin naar Kyoto.','Koffers inpakken en versturen naar Samurai Suite in Kyoto (via een konbini of Yamato-servicepunt). Dagpak voor twee dagen. Daarna Yanaka: tempels, begraafplaats, Yanaka Ginza.','Shimokitazawa: vintage, platen, koffie. Of Odaiba als jullie liever water en skyline willen.','Afscheidsavond Tokyo, bijvoorbeeld een izakaya in Shinjuku.'],
+['2027-04-02','nakatsugawa','Tokyo → Nagoya (Shinkansen ±1 u 40) → Nakatsugawa (Chuo-lijn ±50 min–1 u 15).','Uitchecken, Shinkansen naar Nagoya, overstappen op de Chuo-lijn.','Bus naar Magome (±25 min): de steile posthalte verkennen, gohei-mochi proeven, uitzicht vanaf de top.','Terug naar Nakatsugawa, check-in bij Nagataki en diner. Vroeg naar bed voor de wandeling.'],
+['2027-04-03','kyoto','Wandeldag: Magome → Tsumago (±8 km), daarna door naar Kyoto. Zaterdag.','Vroege bus naar Magome, rond 9:00 beginnen aan het Nakasendo-pad. Pauze bij theehuis Tateba-chaya, beerbellen luiden.','Lunch en rondkijken in Tsumago. Bus of ±1 uur lopen naar station Nagiso, Chuo-lijn naar Nagoya, Shinkansen naar Kyoto (±35 min).','Check-in Samurai Suite, de koffers staan er als het goed is. Avondwandeling langs de verlichte kersen bij de Shirakawa in Gion.','nakatsugawa'],
+['2027-04-04','kyoto','Zondag: Nara is in het weekend druk, start vroeg.','Bij zonsopkomst naar Fushimi Inari (JR Nara-lijn, station Inari), een uur de poorten in. Daarna met dezelfde lijn door naar Nara.','Nara: hertenpark, Todai-ji met de grote Boeddha, Kasuga Taisha. Late lunch in Naramachi.','Terug naar Kyoto, diner in Pontocho langs de Kamo-rivier.'],
+['2027-04-05','kyoto','Maandag. Fushimi Inari al gedaan? Dan is de ochtend vrij voor Kiyomizu.','Kiyomizu-dera bij opening (6:00), dan Sannenzaka en Ninenzaka vóór de winkels opengaan. Door naar Yasaka-heiligdom en Maruyama-park.','Kennin-ji (zen, draakplafond), Gion bij daglicht, lunch op de Nishiki-markt (eten bij het kraampje).','Gion en de Shirakawa bij schemer; de treurkers in Maruyama-park is verlicht. Diner in Gion.'],
+['2027-04-06','kyoto','Dinsdag. Kies ’s middags: Kinkaku-ji of het Filosofenpad (beide is te veel).','Arashiyama vóór 8:00: bamboebos, dan Tenryu-ji (opent 8:30) en Okochi Sanso. Lunch shojin ryori bij Shigetsu.','Bus/taxi (±30 min) naar Kinkaku-ji en Ryoan-ji. Of: Ginkaku-ji en het Filosofenpad tot Nanzen-ji.','Laatste avond Kyoto. Inpakken voor Osaka.'],
+['2027-04-07','osaka','Kyoto → Osaka (JR ±30 min). Check-in Airbnb meestal vanaf 15:00.','Rustig ontbijten, uitchecken; eventueel Philosopher’s Path of Kinkaku-ji als je die gisteren oversloeg (bagage in een kluisje op station Kyoto).','Naar Osaka, check-in. Rondkijken in de buurt.','Shinsekai: kushikatsu onder de Tsutenkaku-toren.'],
+['2027-04-08','osaka','Dagtocht Himeji (Shinkansen ±30–40 min vanaf Shin-Osaka).','Himeji-kasteel bij opening (9:00), vaak in volle bloei begin april.','Koko-en (negen tuinen naast het kasteel). Wie nog energie heeft: bus en kabelbaan naar Engyo-ji op de Shosha-berg.','Terug naar Osaka; Umeda Sky Building bij avond en eten in Umeda.'],
+['2027-04-09','osaka','Vrijdag.','Osaka-kasteelpark vroeg, met het kasteelmuseum en de Nishinomaru-tuin.','Kuromon-markt voor lunch, dan Shinsaibashi-suji, Amerikamura en Den Den Town.','Dotonbori bij neonlicht; ernaast het mossige Hozen-ji-tempeltje in het steegje. Takoyaki en okonomiyaki.'],
+['2027-04-10','osaka','Vrije dag met Pim en Coen. Zaterdag: USJ is dan erg druk.','USJ (kaarten vooraf; Super Nintendo World met tijdslot of Express Pass). Of rustiger: wandelen naar de Minoo-waterval.','USJ, of de Nakanoshima-musea en het Cupnoodles Museum.','Afscheidsdiner met z’n vieren, bijvoorbeeld yakiniku. Reserveer vooraf.'],
+['2027-04-11','osaka','Pim en Coen vertrekken vanaf KIX. Koffers voor Naoshima vandaag versturen.','Samen ontbijten, uitzwaaien bij de Nankai Rapi:t (Namba, ±40 min naar KIX), of met ze meerijden.','Rustige middag: Sumiyoshi Taisha ligt aan dezelfde Nankai-lijn. Of Shitenno-ji. Koffers via takkyubin naar Naoshima, dagpak voor Koyasan.','Rustige avond in de buurt van de woning.'],
+['2027-04-12','koyasan','Osaka → Koyasan: Nankai vanaf Namba, kabelbaan en bus (±2 u). Maandag.','Vertrek vanuit Namba; tas afgeven bij Shojoshin-in (bij de Ichinohashi-brug, het begin van Okunoin).','Danjo Garan met de rode Konpon Daito, Kongobu-ji met de grote rotstuin. Goma-dofu proeven.','Vroeg shojin-diner in de tempel, daarna bij schemer het lantaarnpad door Okunoin naar het mausoleum.'],
+['2027-04-13','naoshima','Koyasan → Naoshima, ±5 uur: Namba → Shin-Osaka → Okayama → Uno → ferry.','Ochtenddienst in de tempel (rond 6:00), soms met goma-vuurritueel. Na het ontbijt nog Okunoin in ochtendlicht.','Rond 10:00 vertrekken: Nankai naar Namba, metro naar Shin-Osaka, Shinkansen naar Okayama, JR naar Uno, ferry naar Miyanoura (±20 min).','Rode pompoen bij de haven en het kunstbadhuis I♥湯. Diner gereserveerd, want het eiland sluit vroeg.'],
+['2027-04-14','naoshima','Kunstdag Naoshima. Woensdag: alles open (dicht op maandag).','Chichu Art Museum met tijdslot (vooraf boeken!), lopend door naar het Lee Ufan Museum.','Benesse House Museum en de gele pompoen. Daarna Honmura: Art House Project, Ando Museum en het Naoshima New Museum of Art (laatste toegang 16:00).','Zonsondergang aan zee bij de gele pompoen; diner.'],
+['2027-04-15','naoshima','Dagtocht Teshima (dicht op dinsdag; donderdag open), of tweede dag Naoshima.','Ferry naar Ieura op Teshima (check de vaartijden, er zijn er weinig). E-bike huren bij de haven.','Teshima Art Museum met tijdslot, lunch op het eiland, Les Archives du Coeur aan het strand.','Ferry terug, rustige avond op Naoshima.'],
+['2027-04-16','hiroshima','Naoshima → Hiroshima, ±2,5 u: ferry naar Uno, JR naar Okayama, Shinkansen (±35 min).','Laatste ochtend op het eiland, ferry naar Uno.','Overstap in Okayama: bagage in een kluisje en 1,5 uur Korakuen-tuin met zicht op het zwarte kasteel. Daarna Shinkansen naar Hiroshima.','Check-in Clio Matoba, okonomiyaki in Okonomi-mura en een wandeling over Hondori.'],
+['2027-04-17','hiroshima','Zaterdag. Let op: de kasteeltoren is sinds maart 2026 gesloten, alleen het park is open.','Peace Memorial Museum bij opening (reken op 1,5–2 uur).','Vredespark, Atoombomkoepel, Kindervredesmonument (zelf kraanvogels vouwen). Daarna Shukkei-en en het kasteelpark (buitenkant).','Okonomiyaki of oesters, en een drankje rond Nagarekawa.'],
+['2027-04-18','miyajima','Hiroshima → Miyajima: JR naar Miyajimaguchi, ferry (¥100 heffing). Zondag: overdag druk.','Stille ochtend bij Mitaki-dera aan de rand van de stad, daarna uitchecken.','Naar Miyajima, tas bij Sakuraya. Itsukushima-heiligdom (kijk de getijden), Omotesando en Daisho-in.','Als de dagjesmensen weg zijn: de verlichte torii en een stil eiland. Anago-meshi of oesters.'],
+['2027-04-19','nagasaki','Miyajima → Nagasaki, ±3,5 u via Hakata en Takeo-Onsen. Maandag.','Vroeg naar de torii bij eb (getijden checken), of de Misen op (kabelbaan, of ±1,5–2 u lopen via Daisho-in).','Ferry, trein naar Hiroshima, Shinkansen naar Hakata, Relay Kamome naar Takeo-Onsen, Nishi-Kyushu Shinkansen naar Nagasaki.','Kabelbaan naar de Inasa-berg voor het nachtuitzicht, of champon in Chinatown.'],
+['2027-04-20','nagasaki','Dinsdag.','Atoombommuseum, Vredespark en de Urakami-kathedraal (tram naar het noorden).','Dejima, de oude Nederlandse handelspost; lunch in Chinatown; dan Oura-kerk en Glover Garden op de helling.','Megane-brug en uit eten rond Shianbashi. Inasa-berg als dat gisteren niet lukte.'],
+['2027-04-21','beppu','Nagasaki → Beppu, 4–5 uur, geen directe trein.','Sofuku-ji of het monument van de 26 martelaren bij het station, dan vertrek.','Via Takeo-Onsen naar Hakata, dan de Sonic naar Beppu. Of de toeristentrein Yufuin no Mori met een stop in Yufuin.','Check-in Kunisakisou, eerste onsen en toriten als diner.'],
+['2027-04-22','beppu','Volledige onsendag.','Jigoku Meguri vanaf opening: de vijf ‘hellen’ in Kannawa te voet, daarna met de bus naar Chinoike en de geiser Tatsumaki.','Lunch gekookt in bronstoom (jigoku-mushi), zandbad bij Takegawara of aan zee, en de yunohana-hutten van Myoban.','Avond in de ryokan: bad, kaiseki, yukata.'],
+['2027-04-23','fukuoka','Beppu → Fukuoka met de Sonic (±2 u). Optionele stop: Usa Jingu.','Laatste ochtendbad, uitchecken.','Eventueel tussenstop in Usa (hoofdheiligdom van Hachiman). In Hakata: Tocho-ji met de grote houten Boeddha, Shofuku-ji, Kushida-heiligdom.','Yatai langs de rivier in Nakasu.'],
+['2027-04-24','fukuoka','Vrije dag. Zaterdag. Bevestig vandaag de oversteek naar Busan.','Dazaifu Tenmangu (±40 min met de Nishitetsu) en het Nationaal Museum van Kyushu. Of de liggende Boeddha van Nanzo-in.','Tenjin: winkelen en de ondergrondse winkelstraat; daarna Ohori-park en de kasteelruïne.','Hakata-ramen (bestel kae-dama). Inpakken.'],
+['2027-04-25','busan','Fukuoka → Busan. Zondag: de Camellia-ferry vaart mogelijk niet. Een vlucht (±1 u) is het veiligst.','Bij een vlucht: metro naar Fukuoka Airport (±5 min). Bij de ferry: naar Hakata Port International Terminal (vertrek rond 12:30).','Oversteek; aankomst in Busan (ferry rond 18:30).','Check-in Luna Sky Dome, T-money-kaart en simkaart regelen, eerste Koreaanse maaltijd (dwaeji-gukbap).'],
+['2027-04-26','busan','Oostkust. Maandag.','Haedong Yonggungsa vroeg, mooi bij zonsopkomst en nog rustig.','Blueline Park (Sky Capsule of kusttrein, vooraf boeken), Haeundae-strand en Dongbaek-eiland.','Gwangalli-strand met zicht op de verlichte Gwangan-brug; vis eten in Millak.'],
+['2027-04-27','busan','West en centrum. Dinsdag.','Gamcheon Culture Village voordat de groepen komen.','Jagalchi-vismarkt (lunch: kies beneden, eet boven), Nampo-dong, BIFF-plein (ssiat-hotteok) en Gukje-markt; Busan Tower in Yongdusan-park.','Nampo-dong bij avond.'],
+['2027-04-28','busan','Extra dag. Woensdag.','Beomeosa, de grote bergtempel (metrolijn 1, dan bus of lopen).','Igidae-kustpad: van de Oryukdo-skywalk langs de kliffen (2–3 uur).','Songdo-kabelbaan over zee rond zonsondergang.'],
+['2027-04-29','gyeongju','Busan → Gyeongju: KTX ±30 min naar Singyeongju (buiten de stad), of de intercitybus naar het centrum.','Uitchecken, reizen; tas naar Hyuhyudang.','Daereungwon met de grafheuvels (de Cheonmachong is van binnen te zien), Cheomseongdae, Hwangnidan-gil. Ssambap als lunch.','Donggung-paleis en Wolji-vijver bij avond, daarna de verlichte Woljeonggyo-brug.'],
+['2027-04-30','gyeongju','Vrijdag.','Vroeg met de bus naar Bulguksa. Daarna naar Seokguram: pendelbus, of ±1 uur over het bospad omhoog.','Terug in de stad: Nationaal Museum Gyeongju (Emille-klok), hanokdorp Gyochon.','Rustige avond in de hanokbuurt; tteok of makgeolli.'],
+['2027-05-01','seoul','Gyeongju → Seoul: KTX vanaf Singyeongju, ±2 uur. Zaterdag.','Uitchecken, KTX naar Seoul Station, metrolijn 1 naar Dongmyo.','Dongmyo-vlooienmarkt naast jullie verblijf (op zaterdag op z’n drukst), dan langs de Cheonggyecheon-stroom wandelen.','Gwangjang-markt (bindaetteok, mayak-gimbap), daarna de verlichte stadsmuur bij Naksan.'],
+['2027-05-02','seoul','Zondag (Gyeongbokgung is op dinsdag dicht, vandaag open).','Gyeongbokgung om 9:00, wisseling van de wacht om 10:00. Tip: in hanbok gratis entree.','Bukchon Hanok Village (bezoektijden 10:00–17:00 in delen), Samcheong-dong. Of de Geheime Tuin van Changdeokgung (vooraf boeken).','Insadong en Ssamziegil, daarna Jogyesa met de verlichte lotuslantaarns.'],
+['2027-05-03','seoul','Maandag: Changdeokgung is dicht.','Myeongdong-kathedraal en de Namdaemun-markt.','Winkelen in Myeongdong, daarna over het Namsan-pad omhoog.','N Seoul Tower bij zonsondergang, straateten in Myeongdong.'],
+['2027-05-04','seoul','DMZ-dagtocht (vooraf boeken, paspoort mee) of stadswijken.','DMZ-tour, meestal Imjingak, een infiltratietunnel en het Dora-uitzichtpunt. Alternatief: Seongsu-dong en Seoul Forest.','Terug rond 15:00 van de DMZ; anders Seongsu-cafés en conceptstores.','Hongdae: straatmuzikanten en jonge sfeer.'],
+['2027-05-05','seoul','Kinderdag: nationale feestdag, parken en paleizen zijn druk.','Bongeunsa (tempel tussen de torens van Gangnam) en de Starfield-bibliotheek in COEX.','Souvenirs in Insadong of Myeongdong; bij het verblijf de DDP.','Afscheidsdiner: Korean BBQ met soju. Inpakken.'],
+['2027-05-06','seoul','Terugvlucht. Dongmyo → Seoul Station (lijn 1, ±10 min), AREX-express naar Incheon (±45 min).','Ontbijt, laatste wandeling, uitchecken.','Naar Incheon; reken 3 uur voor vertrek op het vliegveld te zijn.','Vlucht naar Amsterdam.']];
+const DAYS=D.map(([d,loc,note,o,m,a,also])=>({d,loc,note,o,m,a,also:also&&also!==loc?[also]:[]}));
+const I={
+tokyo:[
+['n','Meguro-rivier in Nakameguro','Ruim 3 km kersenbomen boven de rivier; tijdens de bloei ’s avonds met lantaarns. Ga vroeg in de ochtend of bij schemer.','Nakameguro Meguro River'],
+['n','Shibuya Sky','Openluchtdak hoog boven Shibuya. Tijdsloten rond zonsondergang zijn snel uitverkocht: boek vooraf.','Shibuya Sky'],
+['t','teamLab Planets','Digitale kunst waar je op blote voeten door water loopt. Boek een tijdslot; het eerste is het rustigst.','teamLab Planets Toyosu'],
+['t','Mori Art Museum','Hedendaagse kunst bovenin Roppongi Hills, met Tokyo City View; open tot laat.','Mori Art Museum'],
+['n','Oostelijke paleistuinen','De tuinen van het Keizerlijk Paleis, gratis. Op maandag en vrijdag gesloten.','Imperial Palace East Gardens'],
+['n','Enoshima','Eilandje bij Kamakura met heiligdommen, grotten en bij helder weer zicht op de Fuji.','Enoshima'],
+['n','Hakone (alternatief)','In plaats van Kamakura: het rondje met bergtrein, kabelbaan en boot over het Ashi-meer, met kans op de Fuji. Een volle dag.','Hakone'],
+['w','Akihabara','Elektronica, retro-games en anime. Op zondagmiddag is de hoofdstraat vaak autovrij.','Akihabara'],
+['w','Harajuku en Omotesando','Takeshita-dori voor jonge mode en crêpes, Omotesando voor architectuur en flagshipstores.','Takeshita Street'],
+['w','Daikanyama en Shimokitazawa','Daikanyama: boetiekjes en boekwinkel T-Site. Shimokitazawa: vintage, platen en koffie.','Daikanyama T-Site'],
+['t','Meiji Jingu bij opening','Het grote Shinto-heiligdom in een bos midden in de stad. Ga vroeg (opent rond zonsopkomst): dan is het stil en zie je soms de ochtendrituelen.','Meiji Jingu Tokyo'],
+['t','Senso-ji in de avond','Tokyo’s oudste tempel, in Asakusa. Overdag erg druk; na zonsondergang verlicht en rustig. Trek een omikuji (orakelbriefje).','Sensoji Asakusa'],
+['t','Zojo-ji en de jizo-beeldjes','Tempel aan de voet van de Tokyo Tower, met rijen kleine jizo-beeldjes met rode mutsjes en windmolentjes.','Zojoji Tokyo'],
+['n','Yanaka-wandeling','Een stuk oud Tokyo: de begraafplaats van Yanaka (in bloesemtijd een kersentunnel), kleine tempels en winkelstraat Yanaka Ginza. Loop door naar Ueno-park.','Yanaka Ginza'],
+['n','Chidorigafuchi','Langs de slotgracht van het Keizerlijk Paleis staan honderden kersenbomen; je kunt er een roeiboot huren. Rond de bloei ook ’s avonds verlicht.','Chidorigafuchi'],
+['n','Shinjuku Gyoen','Groot park met Japanse, Engelse en Franse tuin en veel soorten kersen, dus ook bloei vóór en na de piek. Entree betaald; geen alcohol toegestaan.','Shinjuku Gyoen'],
+['n','Takao-san (dagtocht)','Berg op een uur van Shinjuku (Keio-lijn). Wandel omhoog via pad 1 of het rustigere pad 6, bezoek de Yakuo-in-tempel en neem eventueel de kabelbaan terug.','Mount Takao'],
+['t','Kamakura (dagtocht)','Ongeveer een uur met de trein: de grote Boeddha, de bamboetuin van Hokoku-ji en de zen-tempels Engaku-ji en Kencho-ji.','Kamakura Daibutsu'],
+['e','Tsukiji Outer Market','De groothandel is verhuisd, de buitenmarkt bleef: sushi, tamagoyaki, oesters. Ga ’s ochtends; veel kraampjes sluiten vroeg in de middag.','Tsukiji Outer Market'],
+['e','Depachika','De voedselkelders van warenhuizen als Isetan (Shinjuku) of Mitsukoshi: bento, zoetigheid, fruit. Ideaal voor een picknick onder de kersen.','Isetan Shinjuku'],
+['e','Omoide Yokocho','Smalle steegjes bij station Shinjuku met piepkleine yakitori-tentjes. Is het vol, loop een paar deuren verder.','Omoide Yokocho'],
+['w','Kappabashi','Straat vol keukenwinkels tussen Ueno en Asakusa: Japanse messen, keramiek en de nep-gerechten uit de etalages.','Kappabashi'],
+['w','Nakamise-dori','Souvenirstraat naar Senso-ji: senbei, tenugui-doeken, kleine cadeautjes.','Nakamise Shopping Street'],
+['w','Don Quijote, Loft en Tokyu Hands','Grote winkels voor van alles: snoep, schrijfwaren, gadgets. Neem je paspoort mee voor tax-free aankopen.','Don Quijote Shinjuku'],
+['p','Suica op je iPhone','Zet een Suica-kaart in Apple Wallet: werkt in treinen, metro’s, veel bussen en winkels door heel Japan. Op het platteland en de eilanden soms niet: houd contant geld bij de hand.'],
+['p','Visit Japan Web','Vul vóór vertrek immigratie en douane in via Visit Japan Web; de QR-code versnelt de aankomst.'],
+['p','Koffers naar Kyoto','Stuur op 1 april de koffers met takkyubin (Yamato, ook via veel konbini) naar Samurai Suite in Kyoto; jullie reizen twee dagen met een dagpak. Vraag vooraf of de accommodatie pakketten aanneemt.'],
+['p','Van de luchthaven naar Shinjuku','Vanaf Narita met de Narita Express (±1,5 uur), vanaf Haneda ±45 min tot 1 uur met trein of limousinebus.']],
+nakatsugawa:[
+['n','Magome-juku in de avond','Na de dagjesmensen wordt de steile stenen straat van deze oude posthalte stil. Loop omhoog naar het uitzichtpunt bovenaan.','Magome-juku'],
+['e','Gohei-mochi','Gegrilde rijstspies met zoete walnoot- of sesamsaus, de snack van de Kiso-vallei.','Magome gohei mochi'],
+['e','Diner bij Nagataki','In Japanse herbergen eet je ’s avonds vaak een uitgebreid streekdiner. Laat vooraf weten als iemand iets niet eet.'],
+['w','Houtwerk uit de Kiso-vallei','De vallei staat bekend om houten kammen en lakwerk; kleine winkeltjes langs de hoofdstraat.'],
+['n','Wandeling Magome → Tsumago','Ongeveer 8 km over het oude Nakasendo-pad, door bos en langs rijstvelden. Na de Magome-pas grotendeels dalend. Reken op 2,5–3,5 uur.','Nakasendo trail Magome Tsumago'],
+['n','Odaki- en Medaki-waterval','Twee kleine watervallen vlak naast het pad, een korte omweg.','Odaki Medaki waterfall'],
+['t','Theehuis Tateba-chaya','Een oud boerenhuis langs het pad waar wandelaars thee krijgen bij de haard. Een kleine gift wordt gewaardeerd.','Tateba Chaya'],
+['n','Tsumago bij schemering','Zorgvuldig bewaard dorp: geen stroomkabels of reclame in zicht. Na vijf uur is het vrijwel leeg en voelt het als 200 jaar geleden.','Tsumago-juku'],
+['w','Ambachtswinkels','Houten kommen, stro- en bamboewerk in kleine winkeltjes langs de straat.'],
+['p','Beerbellen','Langs het pad hangen bellen om beren te waarschuwen. Luid ze als je langskomt; het hoort erbij.'],
+['p','Door naar Kyoto','Vanaf station Nagiso (bus, of ±1 uur lopen) met de Chuo-lijn naar Nagoya, dan Shinkansen naar Kyoto. Ongeveer 2,5 uur.','Nagiso Station'],
+['p','Bus naar Magome','Vanaf station Nakatsugawa rijdt een bus naar Magome (±25 min). Neem op de wandeldag een vroege bus.'],
+['p','Alleen een dagpak','Jullie koffers gaan van Tokyo rechtstreeks naar Kyoto. Neem voor 2 en 3 april alleen een dagpak mee.']],
+kyoto:[
+['t','Kinkaku-ji','Het Gouden Paviljoen. Combineer met Ryoan-ji, ±20 minuten lopen.','Kinkakuji'],
+['t','Kennin-ji','De oudste zen-tempel van Kyoto, midden in Gion, met het tweelingdraak-plafond.','Kenninji'],
+['n','Sannenzaka en Ninenzaka','Stenen trapstraatjes onder Kiyomizu-dera. Vóór 9:00 vrijwel leeg.','Sannenzaka'],
+['e','Pontocho','Smal steegje langs de Kamo-rivier vol restaurants; mooi voor een diner.','Pontocho'],
+['t','Fushimi Inari bij zonsopkomst','Duizenden oranje torii-poorten tegen de berg. Vóór acht uur is het stil; de hele ronde naar de top duurt 2–3 uur en hogerop wordt het snel rustiger.','Fushimi Inari Taisha'],
+['t','Zazen bij Shunko-in','Deze subtempel van Myoshin-ji geeft zazen-les in het Engels. Reserveer vooraf.','Shunkoin Temple Kyoto'],
+['t','Kiyomizu-dera','De houten veranda boven de helling met uitzicht over de stad. Ga vroeg, of naar de avondopenstelling tijdens de kersenbloei.','Kiyomizu-dera'],
+['t','Nanzen-ji en Honen-in','Grote zen-tempel met een bakstenen aquaduct; daarna het mossige, stille Honen-in aan het begin van het Filosofenpad.','Nanzenji'],
+['t','Daitoku-ji','Een ommuurd complex van zen-subtempels met beroemde droge tuinen (o.a. Daisen-in, Koto-in). Veel minder druk dan het centrum.','Daitokuji'],
+['t','Ryoan-ji en Ninna-ji','De beroemdste steentuin van Japan. Daarna Ninna-ji, met de lage Omuro-kersen die meestal later bloeien dan elders.','Ryoanji'],
+['t','Nara: Todai-ji','Dagtocht (±45 min met de Kintetsu). Een van de grootste houten gebouwen ter wereld, met een 15 m hoge bronzen Boeddha.','Todaiji Nara'],
+['t','Nara: Kasuga Taisha','Heiligdom met duizenden stenen en bronzen lantaarns in een oud bos. Wandel erheen door het hertenpark.','Kasuga Taisha'],
+['n','Nara: Isuien en Naramachi','Wandeltuin met zicht op de daken van Todai-ji, daarna de oude koopmanswijk Naramachi.','Isuien Garden'],
+['n','Filosofenpad','Twee kilometer langs een kanaal met kersenbomen, van Ginkaku-ji naar Nanzen-ji. Tijdens de bloei prachtig maar druk: ga vroeg.','Philosopher\'s Path Kyoto'],
+['n','Kurama → Kibune','Met de Eizan-trein naar Kurama, over de berg langs Kurama-dera naar het dorpje Kibune met zijn heiligdom. Stevige klim. Check vooraf of de Eizan-lijn tot Kurama rijdt.','Kurama-dera'],
+['n','Arashiyama vroeg','Het bamboebos vóór acht uur, dan de tuin van Tenryu-ji en de villatuin Okochi Sanso met matcha.','Arashiyama Bamboe Grove'],
+['n','Daimonji-berg','Korte klim (±45 min) achter Ginkaku-ji naar het grote 大-teken, met het mooiste uitzicht over Kyoto.','Daimonji trail Ginkakuji'],
+['n','Avond in Maruyama-park','De grote treurkers wordt tijdens de bloei ’s avonds verlicht. Combineer met Gion en de Shirakawa.','Maruyama Park'],
+['e','Nishiki-markt','Overdekte marktstraat met ingemaakte groenten, tofu en matcha-snoep. Eet bij het kraampje, niet tijdens het lopen: dat wordt er niet gewaardeerd.','Nishiki Market'],
+['e','Yudofu bij Nanzen-ji','Tofu in bouillon, de klassieke zen-maaltijd rond Nanzen-ji.','Yudofu Nanzenji'],
+['e','Shojin ryori bij Shigetsu','Boeddhistische vegetarische keuken, geserveerd in de tempel Tenryu-ji.','Shigetsu Tenryuji'],
+['e','Uji: Byodo-in en matcha','Halve dag (±30 min): de Byodo-in (staat op de ¥10-munt) en theehuizen met matcha.','Byodoin Uji'],
+['w','Teramachi','Overdekte winkelstraat met Kyukyodo (papier en wierook) en theehuis Ippodo vlakbij.','Kyukyodo Kyoto'],
+['w','Keramiek rond Gojo-zaka','Onder Kiyomizu-dera winkels met Kiyomizu-yaki, het Kyoto-aardewerk.','Gojozaka'],
+['p','Bussen vermijden','Stadsbussen naar de grote tempels zitten in de bloesemtijd propvol. Combineer metro, trein (Keihan, JR) en lopen.'],
+['p','Fotograferen in Gion','In de privésteegjes van Gion geldt een fotoverbod. Fotografeer geisha en maiko niet van dichtbij en spreek ze niet aan.'],
+['p','Fushimi Inari op weg naar Nara','De JR Nara-lijn stopt bij station Inari: begin bij zonsopkomst bij Fushimi Inari en reis daarna door naar Nara.'],
+['p','Nara: herten','Voer alleen de officiële shika-senbei en houd papier en plattegronden weg; de herten zijn brutaal.']],
+osaka:[
+['t','Hozen-ji','Tempeltje in een steegje bij Dotonbori: giet water over het met mos begroeide Fudo-beeld.','Hozenji'],
+['n','Universal Studios Japan','Voor de vrije dag met de jongens. Kaarten vooraf; Super Nintendo World vraagt vaak een tijdslot of Express Pass. Op zaterdag erg druk.','Universal Studios Japan'],
+['t','Nakanoshima-musea','Nakanoshima Museum of Art en het National Museum of Art liggen naast elkaar op het rivier-eiland.','Nakanoshima Museum of Art'],
+['p','Koffers naar Naoshima','Naar Koyasan gaan jullie met een dagpak. Stuur de koffers op 11 april met takkyubin naar One Rest op Naoshima (vraag het de verhuurder); naar de eilanden kan het twee dagen duren.'],
+['t','Shitenno-ji','Een van de oudste tempels van Japan (593), gesticht door prins Shotoku.','Shitennoji'],
+['t','Sumiyoshi Taisha','Een van de oudste Shinto-heiligdommen, in een eigen oude bouwstijl, met een steile rode boogbrug. Ligt aan de Nankai-lijn, dezelfde lijn als naar KIX.','Sumiyoshi Taisha'],
+['n','Himeji-kasteel','Het mooiste originele kasteel van Japan, wit als een reiger. ±30–40 min met de Shinkansen vanaf Shin-Osaka. Ga vroeg; begin april vaak in volle bloei.','Himeji Castle'],
+['n','Himeji: Koko-en','Negen ommuurde Japanse tuinen naast het kasteel; een combiticket is voordelig.','Kokoen Garden'],
+['t','Himeji: Engyo-ji','Na het kasteel met de bus en kabelbaan naar dit tempelcomplex in het bos op de Shosha-berg. Rustig en indrukwekkend.','Engyoji Himeji'],
+['n','Osaka-kasteelpark','Een van de grote bloesemplekken; de Nishinomaru-tuin is tijdens de bloei ook ’s avonds open.','Osaka Castle Park'],
+['n','Minoo-waterval','Halfuur met de Hankyu-lijn, dan ±3 km door een bosdal naar een waterval van 33 m. Proef de gefrituurde esdoornblaadjes.','Minoo Waterfall'],
+['e','Dotonbori en Kuromon','Takoyaki, okonomiyaki en gyoza in Dotonbori; ’s ochtends de Kuromon-markt voor vis en fruit.','Dotonbori'],
+['e','Kushikatsu in Shinsekai','Gefrituurde spiesjes in een retrowijk onder de Tsutenkaku-toren. Huisregel: nooit twee keer in de gezamenlijke saus dopen.','Shinsekai Osaka'],
+['e','Afscheidsdiner','Laatste avond met Pim en Coen, bijvoorbeeld yakiniku of een izakaya in Umeda of Namba. Reserveer even vooraf.'],
+['w','Shinsaibashi-suji','Lange overdekte winkelstraat, met Amerikamura erachter voor vintage en jonge mode.','Shinsaibashi-suji'],
+['w','Den Den Town','Elektronica, games, anime en retrospullen in Nipponbashi. Leuk met de jongens.','Den Den Town'],
+['w','Umeda','Grote warenhuizen (Hankyu, Daimaru) en ’s avonds het uitzichtplatform van het Umeda Sky Building.','Umeda Sky Building'],
+['p','Naar KIX op 11 april','Vanaf Namba met de Nankai Rapi:t (±40 min) of vanaf Shin-Osaka/Tennoji met de JR Haruka. Wees 2–3 uur voor vertrek op het vliegveld.']],
+koyasan:[
+['t','Shojoshin-in','Jullie tempel ligt bij de Ichinohashi-brug, het begin van het pad naar Okunoin: ideaal voor een avond- en vroege ochtendwandeling. Futons en shojin ryori (vegetarisch).','Shojoshin-in Koyasan'],
+['t','Ochtenddienst','Rond zes uur reciteren de monniken sutra’s; gasten mogen erbij zitten. In veel tempels volgt een goma-vuurritueel.'],
+['t','Okunoin bij avond','De grootste begraafplaats van Japan: 2 km pad onder eeuwenoude ceders naar het mausoleum van Kobo Daishi. Er zijn avondrondleidingen, o.a. vanuit Eko-in.','Okunoin'],
+['t','Torodo en het mausoleum','In de lantaarnhal branden duizenden lampen. Voorbij de Gobyo-brug is fotograferen niet toegestaan.','Torodo Okunoin'],
+['t','Danjo Garan','Het spirituele hart van de berg, met de felrode Konpon Daito-pagode vol mandala-schilderingen.','Danjo Garan'],
+['t','Kongobu-ji','Hoofdtempel van het Shingon-boeddhisme, met de Banryutei, de grootste rotstuin van Japan.','Kongobuji'],
+['t','Ajikan of shakyo','Meditatie op het teken ‘A’ of het overschrijven van een sutra. Vraag in je shukubo waar het kan.'],
+['t','Goshuincho kopen','Begin een stempelboekje voor tempelstempels in kalligrafie; een mooi aandenken aan de hele reis.'],
+['e','Goma-dofu','Romige tofu van sesam, de specialiteit van Koyasan. Ook als souvenir te koop.'],
+['w','Juzu en wierook','In de hoofdstraat winkels met gebedskralen, wierook en goshuin-boekjes.'],
+['p','Warme kleren','Koyasan ligt op ±800 m. In april is het ’s ochtends en ’s avonds koud, ook binnen in de tempel.'],
+['p','Reis vanuit Osaka','Nankai Koya-lijn vanaf Namba naar Gokurakubashi, kabelbaan (±5 min), dan de bus. Sinds april 2026 rijdt ook de toeristentrein GRAN Tenku.']],
+naoshima:[
+['t','Chichu Art Museum','Ondergronds museum van Tadao Ando met Monet, James Turrell en Walter De Maria. Alleen met tijdslot: is het online uitverkocht, dan zijn er aan de deur geen kaarten. Boek ruim vooraf.','Chichu Art Museum'],
+['t','Benesse House Museum','Museum en hotel van Ando aan zee, met kunst binnen en buiten.','Benesse House Museum'],
+['n','Gele pompoen','Yayoi Kusama’s pompoen op de pier bij Benesse House; mooi bij zonsondergang.','Yellow Pumpkin Naoshima'],
+['t','Lee Ufan Museum','Stil, half ondergronds museum voor Lee Ufan, bijna meditatief.','Lee Ufan Museum'],
+['t','Art House Project (Honmura)','Oude huizen en een heiligdom in het dorp Honmura, door kunstenaars omgebouwd. Minamidera (Turrell) werkt met tijdsloten.','Art House Project Honmura'],
+['t','Naoshima New Museum of Art','Ando’s nieuwste museum (2025), Aziatische hedendaagse kunst, op een heuvel bij Honmura. Laatste toegang 16:00.','Naoshima New Museum of Art'],
+['t','Ando Museum','Oud houten huis met binnenin een betonnen Ando-ruimte.','Ando Museum Naoshima'],
+['n','Rode pompoen en I♥湯','Bij de haven Miyanoura: Kusama’s rode pompoen en het kunstbadhuis I♥湯, waar je echt kunt baden.','Naoshima Bath I Love Yu'],
+['t','Teshima Art Museum','Op buureiland Teshima: een witte betonnen schelp waar water uit de vloer welt. Tijdslot nodig.','Teshima Art Museum'],
+['t','Les Archives du Coeur','Op Teshima: Christian Boltanski’s archief van hartslagen aan het strand; je kunt je eigen hartslag laten opnemen.','Les Archives du Coeur'],
+['n','E-bike op Teshima','Huur een elektrische fiets bij de haven: het eiland is heuvelachtig, met rijstterrassen en zeezicht.'],
+['e','Diner reserveren','Op Naoshima zijn weinig restaurants en ze sluiten vroeg. Reserveer het avondeten of koop iets in Miyanoura.'],
+['p','Sluitingsdagen','De kunstlocaties op Naoshima zijn op maandag dicht, die op Teshima op dinsdag. Jullie dagen (di–do) passen precies.'],
+['p','Kaartjes online','Alle Benesse Art Site-locaties verkopen online kaarten; zo ben je zeker van een plek.'],
+['p','Reis vanuit Koyasan','Koyasan → Namba → Shin-Osaka → Shinkansen naar Okayama → JR naar Uno → ferry naar Miyanoura (±20 min). Reken op ±5 uur.']],
+hiroshima:[
+['n','Hiroshima-kasteel (alleen buiten)','De toren is sinds 22 maart 2026 gesloten voor bezoekers; park en buitenkant blijven te zien, ’s avonds verlicht.','Hiroshima Castle'],
+['n','Okayama: Korakuen onderweg','Op 16 april stap je over in Okayama: bagage in een kluisje en in 1,5 uur Korakuen, een van de drie beroemdste tuinen van Japan, met zicht op het zwarte kasteel.','Korakuen'],
+['t','Vredespark en museum','Het Peace Memorial Museum is indrukwekkend en zwaar. Ga bij opening en reken op 1,5–2 uur. Loop daarna door het park naar de Atoombomkoepel.','Hiroshima Peace Memorial Museum'],
+['t','Kindervredesmonument','Ter nagedachtenis aan Sadako Sasaki en haar kraanvogels. Vouw er zelf een paar om achter te laten.','Children\'s Peace Monument'],
+['t','Mitaki-dera','Stille tempel in het bos aan de rand van de stad, met watervalletjes en een pagode. Rustig na het museum.','Mitakidera'],
+['n','Shukkei-en','Kleine wandeltuin met vijver en theehuisje.','Shukkeien'],
+['e','Okonomiyaki Hiroshima-stijl','In laagjes met noedels gebakken. Okonomi-mura heeft drie verdiepingen vol kraampjes.','Okonomimura'],
+['e','Oesters','Hiroshima is de oesterhoofdstad van Japan; gegrild of gefrituurd (kaki-furai).'],
+['w','Kumano-penselen','Kalligrafie- en make-uppenselen uit het stadje Kumano bij Hiroshima; te koop in de winkelstraat Hondori.','Hondori Hiroshima'],
+['p','Naar Miyajima','JR-trein naar Miyajimaguchi, dan de ferry (±10 min). Op de ferry betaal je ¥100 bezoekersheffing.','Miyajimaguchi']],
+miyajima:[
+['t','Itsukushima-heiligdom','Op palen boven zee gebouwd. Bij vloed lijkt het te drijven, bij eb loop je naar de grote torii. Kijk de getijdentabel.','Itsukushima Shrine'],
+['t','Daisho-in','Sfeervolle tempel aan de voet van de Misen, met honderden beeldjes, gebedsrollen en een grot met lantaarns.','Daishoin Miyajima'],
+['n','De Misen beklimmen','De heilige berg (535 m): ±1,5–2 uur omhoog via het Daisho-in-pad, eventueel met de kabelbaan terug. Bovenin de ‘eeuwige vlam’ van Kobo Daishi.','Mount Misen'],
+['n','Avond op het eiland','Als de dagjesmensen weg zijn wordt het stil; de torii is ’s avonds verlicht.'],
+['e','Anago-meshi en momiji-manju','Gegrilde zeepaling op rijst, en esdoornblad-cakejes; probeer ze warm gefrituurd (age-momiji).'],
+['w','Omotesando','De winkelstraat; de traditionele souvenir is een houten rijstlepel (shamoji).','Omotesando Miyajima'],
+['p','Herten niet voeren','Op Miyajima is voeren verboden.']],
+nagasaki:[
+['t','Atoombommuseum en Vredespark','Het verhaal van 9 augustus 1945; het Vredesbeeld en de hypocenter-zuil liggen vlakbij.','Nagasaki Atomic Bomb Museum'],
+['t','Urakami-kathedraal','Herbouwd na de bom, met beschadigde beelden. Nagasaki was eeuwenlang het centrum van het (verborgen) christendom in Japan.','Urakami Cathedral'],
+['t','Oura-kerk','De oudste kerk van Japan (1864), onderdeel van het werelderfgoed van de verborgen christenen.','Oura Church'],
+['t','Sofuku-ji','Felrode Chinese zen-tempel uit de 17e eeuw.','Sofukuji Nagasaki'],
+['t','Dejima','De herbouwde Nederlandse handelspost, ruim 200 jaar het enige venster van Japan op het Westen.','Dejima'],
+['t','Monument 26 martelaren','Herdenking van de 26 christenen die hier in 1597 werden gekruisigd.','Twenty-Six Martyrs Museum'],
+['n','Inasa-berg bij nacht','Met de kabelbaan naar boven voor een van de mooiste nachtuitzichten van Japan.','Mount Inasa'],
+['n','Glover Garden','Westerse koopmanshuizen op de helling met uitzicht over de haven.','Glover Garden'],
+['n','Gunkanjima','Boottocht naar het verlaten mijneiland. Aanmeren hangt af van de golven; boek vooraf.','Gunkanjima'],
+['e','Champon en castella','Champon: noedelsoep met zeevruchten. Castella: de Portugees-Japanse cake, bijv. van Fukusaya (sinds 1624).','Fukusaya Nagasaki'],
+['e','Chinatown Shinchi','Kleine Chinese wijk; probeer kakuni-manju (broodje met buikspek).','Nagasaki Chinatown'],
+['w','Hamanmachi','Overdekte winkelstraten in het centrum. Castella in mooie verpakking is het souvenir.','Hamanmachi'],
+['p','Reis vanuit Miyajima','Shinkansen naar Hakata, Relay Kamome naar Takeo-Onsen, daar de Nishi-Kyushu Shinkansen. ±3 uur.'],
+['p','Tram','Nagasaki heeft een handig tramnet met een vast tarief; een dagpas kan voordelig zijn.']],
+beppu:[
+['n','Jigoku Meguri','De ‘hellen’ van Beppu: kokende bronnen in kobaltblauw (Umi Jigoku) en bloedrood (Chinoike Jigoku). Vijf liggen in Kannawa op loopafstand, twee met de bus. Een combiticket is voordelig.','Umi Jigoku'],
+['e','Jigoku-mushi','Kook je lunch in bronstoom, bijvoorbeeld bij Jigoku Mushi Kobo Kannawa.','Jigoku Mushi Kobo Kannawa'],
+['n','Zandbad','Laat je in warm zand begraven: bij het historische badhuis Takegawara of aan zee bij het Kaihin Sunayu.','Takegawara Onsen'],
+['n','Myoban: yunohana-hutten','Rieten hutten waar badzout uit zwavelkristallen wordt gewonnen, met een buitenbad met uitzicht.','Myoban Yunosato'],
+['n','Kannawa bij avond','Stoom uit putten en straatjes in de oude onsenwijk.','Kannawa Onsen'],
+['n','Yufuin (alternatief)','Klein, idyllisch onsenstadje (±50 min met de bus) met het Kinrin-meer, ’s ochtends vaak in nevel.','Kinrinko'],
+['t','Usa Jingu','Hoofdheiligdom van alle Hachiman-heiligdommen in Japan. Een mooie tussenstop op weg naar Fukuoka (station Usa, dan bus of taxi).','Usa Jingu'],
+['e','Toriten','Kip-tempura, de lokale favoriet. Probeer ook Beppu-reimen (koude noedels).'],
+['p','Reis vanuit Nagasaki','Geen directe trein: via Takeo-Onsen en Hakata, dan de Sonic naar Beppu. Of de toeristentrein Yufuin no Mori (alle plaatsen gereserveerd) met een stop in Yufuin. Reken op 4–5 uur.'],
+['p','Badregels','Eerst wassen, handdoekje niet in het water, geen badpak. Tatoeages kunnen een probleem zijn; vraag naar een privébad (kashikiri).'],
+['p','Naar Fukuoka','Met de Sonic ±2 uur rechtstreeks naar Hakata.']],
+fukuoka:[
+['t','Tocho-ji','De grootste houten zittende Boeddha van Japan (10,8 m), vlak bij station Gion.','Tochoji Fukuoka'],
+['t','Shofuku-ji','De eerste zen-tempel van Japan (1195), stil en ommuurd.','Shofukuji Fukuoka'],
+['t','Kushida-heiligdom','Beschermheiligdom van Hakata, met een enorme versierde praalwagen van het Yamakasa-festival.','Kushida Shrine'],
+['t','Dazaifu Tenmangu','Halve dag: groot heiligdom van geleerdheid, met het Nationaal Museum van Kyushu ernaast. Eet een umegae-mochi.','Dazaifu Tenmangu'],
+['t','Nanzo-in','Een liggende bronzen Boeddha van 41 m in Sasaguri, ±25 min met de trein.','Nanzoin'],
+['n','Ohori-park','Groot park rond een meer met een Japanse tuin, fijn voor een ochtendwandeling.','Ohori Park'],
+['e','Yatai','Open eetkraampjes langs de rivier in Nakasu en in Tenjin, ’s avonds: ramen, yakitori, oden.','Nakasu Yatai'],
+['e','Hakata-ramen','Tonkotsu-ramen met dunne noedels. Bestel kae-dama (extra noedels) als je kom leeg is.'],
+['e','Mentaiko','Gekruide viskuit, de specialiteit van Fukuoka; ook als souvenir.'],
+['w','Tenjin en Canal City','Ondergrondse winkelstraat Tenjin Chikagai en winkelcentrum Canal City Hakata.','Canal City Hakata'],
+['p','Veerboot of vlucht naar Busan','25 april 2027 is een zondag. Volgens de dienstregelingen die ik vond vaart de Camellia Line (12:30–18:30) niet altijd op zondag, en de snelle Queen Beetle is onzeker. Een vlucht vanaf Fukuoka Airport (5 min met de metro) is het veiligst. Check dit vóór je boekt.','Fukuoka Airport International Terminal']],
+busan:[
+['n','Songdo-kabelbaan','Kabelbaan over zee bij het Songdo-strand, mooi rond zonsondergang.','Songdo Marine Cable Car'],
+['n','Gwangalli bij avond','Strand met uitzicht op de verlichte Gwangan-brug; visrestaurants in Millak.','Gwangalli Beach'],
+['t','Beomeosa','Grote bergtempel uit 678 aan de rand van de stad. Templestay mogelijk: één nacht meeleven met de monniken (templestay.com).','Beomeosa'],
+['t','Haedong Yonggungsa','Tempel op de rotsen aan zee. Mooi bij zonsopkomst; daarna snel druk.','Haedong Yonggungsa'],
+['t','Lotuslantaarns','Rond eind april hangen bij tempels de kleurrijke lantaarns voor Boeddha’s verjaardag (13 mei 2027).'],
+['t','Gamcheon Culture Village','Kleurrijke huisjes tegen de helling, vol kunst.','Gamcheon Culture Village'],
+['n','Igidae-kustpad','Wandelpad langs kliffen met uitzicht op zee en de stad, tot de Oryukdo-skywalk.','Igidae Coastal Walk'],
+['n','Haeundae en Blueline Park','Stadsstrand, en het treintje langs de oude kustspoorlijn naar Cheongsapo.','Haeundae Blueline Park'],
+['e','Jagalchi-vismarkt','De grootste vismarkt van Korea: kies beneden je vis en laat het boven klaarmaken.','Jagalchi Market'],
+['e','Dwaeji-gukbap en hotteok','Varkenssoep met rijst, de Busan-klassieker; en als zoetigheid ssiat-hotteok op het BIFF-plein.','BIFF Square'],
+['w','Gukje-markt','Grote traditionele markt naast Nampo-dong.','Gukje Market'],
+['p','Naver Map en T-money','Google Maps navigeert in Korea slecht; gebruik Naver Map of KakaoMap. Koop een T-money-kaart voor bus en metro.'],
+['p','K-ETA en e-Arrival','Nederlanders waren t/m 31-12-2026 vrijgesteld van de K-ETA. Check op k-eta.go.kr of je hem in 2027 nodig hebt, en vul de e-Arrival-kaart in.']],
+gyeongju:[
+['n','Woljeonggyo bij avond','Overdekte houten brug, ’s avonds verlicht, vlak bij het hanokdorp Gyochon.','Woljeonggyo'],
+['t','Nationaal Museum Gyeongju','Silla-schatten, waaronder de grote bronzen Emille-klok.','Gyeongju National Museum'],
+['t','Bulguksa','Hoogtepunt van het Silla-boeddhisme (8e eeuw), met stenen pagodes en trappen. Werelderfgoed.','Bulguksa'],
+['t','Seokguram','Een granieten Boeddha in een kunstmatige grot boven Bulguksa. Te voet of met de bus.','Seokguram'],
+['t','Golgulsa','Tempel van Seonmudo, Koreaanse meditatie in beweging, met demonstraties en templestay.','Golgulsa'],
+['n','Daereungwon en Cheomseongdae','Grote grafheuvels van Silla-koningen in een park, en de oudste sterrenwacht van Oost-Azië. Huur een fiets.','Daereungwon'],
+['n','Donggung en Wolji bij avond','Paleis en vijver, ’s avonds prachtig verlicht.','Donggung Palace Wolji Pond'],
+['n','Namsan','Heilige berg vol boeddhabeelden in de rotsen; wandelingen van een paar uur.','Gyeongju Namsan'],
+['n','Yangdong Folk Village','Bewoond dorp uit de Joseon-tijd, werelderfgoed. Halve dag.','Yangdong Folk Village'],
+['e','Gyeongju-brood en ssambap','Hwangnam-ppang met rode bonen, en ssambap: rijst met veel bijgerechten en slabladeren.'],
+['w','Hwangnidan-gil','Straat met hanok-cafés, boekwinkeltjes en ambachten.','Hwangnidan-gil'],
+['p','Van Busan en naar Seoul','KTX Busan → Singyeongju ±30 min; dat station ligt buiten de stad (bus of taxi ±20 min). Naar Seoul: KTX vanaf Singyeongju ±2 uur. Reserveer via Korail.']],
+seoul:[
+['w','Dongmyo-vlooienmarkt','Naast jullie verblijf: rommel- en vintagemarkt rond het Dongmyo-heiligdom, het drukst in het weekend.','Dongmyo flea market'],
+['n','N Seoul Tower','Op de Namsan; loop omhoog door het park of neem de kabelbaan. Mooist bij zonsondergang.','N Seoul Tower'],
+['t','DMZ-dagtocht','Alleen met een georganiseerde tour: vooraf boeken, paspoort mee. Meestal Imjingak, een infiltratietunnel en het Dora-uitzichtpunt. Check op welke dagen de tour rijdt.','Imjingak'],
+['w','Seongsu-dong','Oude fabriekswijk vol conceptstores en koffiebars, naast Seoul Forest.','Seongsu-dong'],
+['n','DDP en Cheonggyecheon','Dongdaemun Design Plaza van Zaha Hadid, ’s avonds verlicht, en de wandelstroom Cheonggyecheon.','Dongdaemun Design Plaza'],
+['t','Jogyesa','Hoofdtempel van de Jogye-orde, midden in de stad. In deze periode vol lotuslantaarns.','Jogyesa'],
+['t','Bongeunsa','Tempel tussen de torens van Gangnam, met een groot Maitreya-beeld en een kort templestay-programma.','Bongeunsa'],
+['t','Gyeongbokgung','Het grootste paleis, met de wisseling van de wacht. In hanbok is de toegang gratis. Dinsdag gesloten.','Gyeongbokgung'],
+['t','Changdeokgung en Geheime Tuin','Het mooiste paleis; de Huwon-tuin alleen met rondleiding, tickets vooraf. Maandag gesloten.','Changdeokgung'],
+['n','Bukhansan','Bergen binnen de stadsgrenzen. Baegundae (836 m) is een stevige klim; er zijn ook makkelijkere paden naar tempels.','Bukhansan'],
+['n','Stadsmuur bij Naksan','Avondwandeling langs de oude stadsmuur met uitzicht over de lichtjes.','Naksan Park'],
+['n','Bukchon en Ikseon-dong','Hanok-wijken; het zijn woonhuizen, dus stil blijven. In delen van Bukchon gelden bezoektijden.','Bukchon Hanok Village'],
+['e','Gwangjang-markt','Bindaetteok (mungbonenpannenkoek), mayak-gimbap en verse noedels aan de kraampjes.','Gwangjang Market'],
+['e','Korean BBQ','Samgyeopsal met soju. Veel zaken willen minimaal twee porties.'],
+['e','Balwoo Gongyang','Verfijnde boeddhistische tempelkeuken tegenover Jogyesa. Reserveren.','Balwoo Gongyang'],
+['w','Insadong','Traditionele kunst, hanji-papier, thee en ambacht; Ssamziegil voor kleine ontwerpers.','Insadong'],
+['w','Myeongdong en Hongdae','Cosmetica, mode en straateten; Hongdae voor een jonge sfeer.','Myeongdong'],
+['p','Kinderdag 5 mei','Nationale feestdag: paleizen en parken zijn druk.'],
+['p','Naar Incheon','AREX-express vanaf Seoul Station, ±45 min.','Seoul Station AREX']]};
+const slug=s=>s.toLowerCase().normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+const IDEAS={};for(const k in I)IDEAS[k]=I[k].map(([c,t,x,q])=>({id:k+'-'+slug(t),c,t,x,q,loc:k}));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WD=['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'],MN=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const S={checks:{},days:{},extra:{},mode:'local',me:null,names:{},canWrite:true};
+let cur=0,filt='all',editing=false,adding=false,db=null,userCap=null;
+const today=iso(new Date());
+{const h=location.hash.replace('#','');const m=h.match(/^d(\d{4})(\d{2})(\d{2})$/);const hd=m?m[1]+'-'+m[2]+'-'+m[3]:null;
+ let i=DAYS.findIndex(x=>x.d===(hd||today));if(i<0)i=today>DAYS[DAYS.length-1].d?DAYS.length-1:0;cur=i}
+const dayLoc=i=>{const o=S.days[DAYS[i].d];return (o&&L[o.loc])?o.loc:DAYS[i].loc};
+const dayVal=(i,f)=>{const o=S.days[DAYS[i].d];return (o&&typeof o[f]==='string')?o[f]:DAYS[i][f]};
+const dayNote=i=>dayVal(i,'note');
+const dayLocs=i=>{const l=dayLoc(i);return [l,...DAYS[i].also.filter(x=>x!==l)]};
+const ideasFor=loc=>[...(IDEAS[loc]||[]),...Object.values(S.extra).filter(e=>e.loc===loc).sort((a,b)=>(a.at||0)-(b.at||0))];
+const mapUrl=(it)=>{const q=it.q||(it.t+' '+L[it.loc].n);return L[it.loc].kr?'https://map.naver.com/p/search/'+encodeURIComponent(q):'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)};
+const who=id=>id&&S.names[id]?S.names[id]:'';
+function fmtAt(t){if(!t)return'';const d=new Date(t);return d.getDate()+' '+MN[d.getMonth()]}
+
+function renderTicket(){
+ const D=DAYS[cur],dt=pd(D.d),loc=dayLoc(cur),P=L[loc];
+ const before=today<DAYS[0].d,days=Math.round((pd(DAYS[0].d)-pd(today))/864e5);
+ const group=D.d<'2027-04-11'?'Paul, Mil, Pim en Coen':(D.d==='2027-04-11'?'Afscheid van Pim en Coen':'Paul en Mil');
+ const all=dayLocs(cur).flatMap(ideasFor),done=all.filter(x=>S.checks[x.id]).length,pct=all.length?Math.round(done/all.length*100):0;
+ const note=dayNote(cur),PG=[['Ochtend',dayVal(cur,'o')],['Middag',dayVal(cur,'m')],['Avond',dayVal(cur,'a')]];
+ document.getElementById('ticket').innerHTML=`<div class="tk"><div>
+ <div class="wd">${WD[dt.getDay()]}${D.d===today?' · vandaag':''}</div>
+ <div class="date">${dt.getDate()} ${MN[dt.getMonth()]}</div>
+ <p class="place">${esc(P.n)}</p>
+ <div class="meta"><span class="tag">Dag ${cur+1} van ${DAYS.length}</span><span class="tag">${group}</span>${before&&cur===0?`<span class="tag">nog ${days} dagen</span>`:''}</div>
+ </div><div class="stamp ${P.k.length>2?'sm':''}" aria-hidden="true">${esc(P.k)}</div></div>
+ ${note?`<div class="note"><b>Reis en notities</b>${esc(note)}</div>`:''}
+ <div class="pg">${PG.map(([k,v])=>`<div class="pgr"><span class="pgk">${k}</span><span>${esc(v||'—')}</span></div>`).join('')}</div>
+ ${P.stay?`<div class="stay"><b>Overnachting</b> ${P.url?`<a href="${esc(P.url)}" target="_blank" rel="noopener">${esc(P.stay)}</a>`:esc(P.stay)} <span>· ${esc(P.src||'')}</span></div>`:(loc==='flight'?'<div class="stay"><b>Overnachting</b> in het vliegtuig</div>':'')}
+ <div class="prog" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="progt">${all.length?`${done} van ${all.length} ideeën voor vandaag gedaan`:'Geen ideeën voor deze dag'}</div>
+ <div class="acts"><button class="btn" id="prev" aria-label="Vorige dag">←</button><button class="btn" id="next" aria-label="Volgende dag">→</button>
+ ${DAYS.some(x=>x.d===today)&&D.d!==today?'<button class="btn pri" id="goToday">Naar vandaag</button>':''}
+ ${S.canWrite?`<button class="btn ghost" id="edit">${editing?'Sluiten':'Dag aanpassen'}</button>`:''}</div>
+ ${editing?editPanel(loc,note,PG):''}`;
+ const t=document.getElementById('ticket');
+ t.querySelector('#prev').onclick=()=>go(cur-1);t.querySelector('#next').onclick=()=>go(cur+1);
+ t.querySelector('#goToday')?.addEventListener('click',()=>go(DAYS.findIndex(x=>x.d===today)));
+ t.querySelector('#edit')?.addEventListener('click',()=>{editing=!editing;renderTicket()});
+ if(editing){t.querySelector('#saveDay').onclick=saveDay;t.querySelector('#resetDay').onclick=resetDay}
+}
+function editPanel(loc,note,PG){
+ return `<div class="panel"><label>Overnachting op ${esc(DAYS[cur].d)}<select id="selLoc">${Object.entries(L).map(([k,v])=>`<option value="${k}"${k===loc?' selected':''}>${esc(v.n)}</option>`).join('')}</select></label>
+ <label>Reis en notities<textarea id="selNote" maxlength="400">${esc(note)}</textarea></label>${PG.map(([k,v],j)=>`<label>${k}<textarea id="selP${j}" maxlength="500">${esc(v)}</textarea></label>`).join('')}
+ <div class="row"><button class="btn pri" id="saveDay">Opslaan</button><button class="btn" id="resetDay">Terug naar voorstel</button></div></div>`}
+function renderStrip(){
+ const el=document.getElementById('strip');let prev='';
+ el.innerHTML=DAYS.map((D,i)=>{const dt=pd(D.d),loc=dayLoc(i),nw=loc!==prev;prev=loc;
+  return `<button class="chipd${i===cur?' on':''}${D.d===today?' today':''}${nw?' split':''}" data-i="${i}" aria-label="${dt.getDate()} ${MN[dt.getMonth()]}, ${esc(L[loc].n)}"${i===cur?' aria-current="date"':''}><span><span class="m">${WD[dt.getDay()].slice(0,2)}</span><br><span class="n">${dt.getDate()}</span> <span class="m">${MN[dt.getMonth()]}</span><br><span class="p">${esc(L[loc].s||L[loc].n)}</span></span></button>`}).join('');
+ el.querySelectorAll('.chipd').forEach(b=>b.onclick=()=>go(+b.dataset.i));
+ {const on=el.querySelector('.on');if(on)el.scrollLeft=on.offsetLeft-el.offsetLeft-el.clientWidth/2+on.clientWidth/2}
+}
+function renderFilters(){
+ const el=document.getElementById('filters');
+ el.innerHTML=[['all','Alles']].concat(Object.entries(CATS)).map(([k,v])=>`<button class="f${filt===k?' on':''}" data-k="${k}" aria-pressed="${filt===k}">${k!=='all'?`<span class="cd c-${k}"></span>`:''}${v}</button>`).join('');
+ el.querySelectorAll('.f').forEach(b=>b.onclick=()=>{filt=b.dataset.k;renderFilters();renderIdeas()});
+}
+function card(it){
+ const c=S.checks[it.id],nm=c?who(c.by):'';
+ return `<article class="idea${c?' done':''}"><button class="ck" data-id="${esc(it.id)}" aria-pressed="${!!c}" aria-label="${c?'Gedaan, klik om te herstellen':'Afvinken als gedaan'}: ${esc(it.t)}"${S.canWrite?'':' disabled'}>済</button>
+ <div><h3><span class="cd c-${esc(it.c)}"></span>${esc(it.t)}</h3>${it.x?`<p>${esc(it.x)}</p>`:''}
+ <div class="sub">${c?`<span>Gedaan${nm?' door '+esc(nm):''}${c.at?' op '+fmtAt(c.at):''}</span>`:''}<span>${esc(CATS[it.c]||'')}</span>${it.q!==undefined||it.c!=='p'?`<a href="${mapUrl(it)}" target="_blank" rel="noopener">Kaart</a>`:''}${it.own&&S.canWrite?`<button class="delx" data-del="${esc(it.id)}">verwijderen</button>`:''}</div></div></article>`}
+function renderIdeas(){
+ const locs=dayLocs(cur),loc=locs[0],all=locs.flatMap(ideasFor).filter(x=>filt==='all'||x.c===filt);
+ const open=all.filter(x=>!S.checks[x.id]),done=all.filter(x=>S.checks[x.id]);
+ document.getElementById('ideas').innerHTML=`<h2>${loc==='flight'?'Ideeën':'Ideeën in '+locs.map(l=>esc(L[l].n)).join(' en ')}</h2>
+ <div class="list">${open.map(card).join('')||`<p class="empty">${all.length?'Alles in deze categorie is gedaan.':(loc==='flight'?'Vandaag alleen reizen. Goede vlucht!':'Nog geen ideeën in deze categorie.')}</p>`}</div>
+ ${done.length?`<details class="done-box"${done.length<4?' open':''}><summary>Gedaan (${done.length})</summary><div class="list">${done.map(card).join('')}</div></details>`:''}`;
+ document.querySelectorAll('#ideas .ck').forEach(b=>b.onclick=()=>toggle(b.dataset.id));
+ document.querySelectorAll('#ideas [data-del]').forEach(b=>b.onclick=()=>delExtra(b.dataset.del));
+}
+function renderAdd(){
+ const el=document.getElementById('addbox');if(!S.canWrite||dayLoc(cur)==='flight'){el.innerHTML='';return}
+ el.innerHTML=adding?`<form class="panel" id="addf"><label>Eigen idee voor ${esc(L[dayLoc(cur)].n)}<input id="aT" maxlength="80" required placeholder="Bijv. sake-proeverij bij de brouwerij"></label>
+ <label>Soort<select id="aC">${Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+ <label>Toelichting (optioneel)<textarea id="aX" maxlength="300"></textarea></label>
+ <div class="row"><button class="btn pri" type="submit">Toevoegen</button><button class="btn" type="button" id="aCancel">Annuleren</button></div></form>`
+ :`<div class="row" style="margin-top:14px"><button class="btn" id="aOpen">+ Eigen idee toevoegen</button></div>`;
+ el.querySelector('#aOpen')?.addEventListener('click',()=>{adding=true;renderAdd();el.querySelector('#aT').focus()});
+ el.querySelector('#aCancel')?.addEventListener('click',()=>{adding=false;renderAdd()});
+ el.querySelector('#addf')?.addEventListener('submit',e=>{e.preventDefault();addExtra(el.querySelector('#aT').value.trim(),el.querySelector('#aC').value,el.querySelector('#aX').value.trim())});
+}
+function renderOverview(){
+ const seen=[];DAYS.forEach((_,i)=>{const l=dayLoc(i);if(!seen.includes(l)&&ideasFor(l).length)seen.push(l)});
+ document.getElementById('overview').innerHTML=`<h2>Overzicht per plaats</h2><div class="ov">${seen.map(l=>{const a=ideasFor(l),d=a.filter(x=>S.checks[x.id]).length,p=a.length?d/a.length*100:0;
+ return `<div class="ovr"><button data-l="${l}">${esc(L[l].n)}</button><span class="b"><i style="width:${p}%"></i></span><span class="v">${d}/${a.length}</span></div>`}).join('')}</div>`;
+ document.querySelectorAll('#overview [data-l]').forEach(b=>b.onclick=()=>{const i=DAYS.findIndex((_,j)=>dayLoc(j)===b.dataset.l);if(i>=0){go(i);scrollTo({top:0,behavior:'smooth'})}});
+}
+function renderAll(){renderTicket();renderStrip();renderFilters();renderIdeas();renderAdd();renderOverview()}
+function renderLive(){if(!editing)renderTicket();renderStrip();renderIdeas();if(!adding)renderAdd();renderOverview()}
+function go(i){if(i<0||i>=DAYS.length)return;cur=i;editing=false;adding=false;const D=DAYS[i].d.replace(/-/g,'');try{history.replaceState(null,'','#d'+D)}catch(e){location.hash='d'+D}renderAll()}
+function setSync(kind,txt){const s=document.getElementById('sync');s.innerHTML=`<span class="dot ${kind}"></span><span></span>`;s.lastChild.textContent=txt}
+
+/* ---------- opslag: gedeeld via db, anders lokaal ---------- */
+const LK='jk27-v1';
+function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LK)||'{}');S.checks=o.checks||{};S.days=o.days||{};S.extra=o.extra||{}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({checks:S.checks,days:S.days,extra:S.extra}))}catch(e){}}
+const q={};function write(path,fn){q[path]=(q[path]||Promise.resolve()).then(fn).catch(err=>{if(err&&err.code==='invalid_argument'){S.canWrite=false;setSync('warn','alleen lezen');renderAll()}else setSync('warn','opslaan mislukt, probeer opnieuw')})}
+function toggle(id){
+ if(S.checks[id]){delete S.checks[id]}else{S.checks[id]={by:S.me||'',at:Date.now()}}
+ renderAll();
+ if(S.mode==='db'){const v=S.checks[id];write('checks/'+id,()=>v?db.doc('checks/'+id).set(v):db.doc('checks/'+id).delete())}else saveLocal();
+}
+function saveDay(){const g=id=>document.getElementById(id).value.trim(),loc=document.getElementById('selLoc').value,d=DAYS[cur].d;
+ S.days[d]={loc,note:g('selNote'),o:g('selP0'),m:g('selP1'),a:g('selP2'),by:S.me||'',at:Date.now()};editing=false;renderAll();
+ if(S.mode==='db')write('days/'+d,()=>db.doc('days/'+d).set(S.days[d]));else saveLocal()}
+function resetDay(){const d=DAYS[cur].d;delete S.days[d];editing=false;renderAll();
+ if(S.mode==='db')write('days/'+d,()=>db.doc('days/'+d).delete());else saveLocal()}
+function addExtra(t,c,x){if(!t)return;const id='own-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const e={id,loc:dayLoc(cur),c,t,x,by:S.me||'',at:Date.now(),own:true};S.extra[id]=e;adding=false;renderAll();
+ if(S.mode==='db')write('extra/'+id,()=>db.doc('extra/'+id).set({loc:e.loc,c,t,x,by:e.by,at:e.at}));else saveLocal()}
+function delExtra(id){delete S.extra[id];delete S.checks[id];renderAll();
+ if(S.mode==='db'){write('extra/'+id,()=>db.doc('extra/'+id).delete());write('checks/'+id,()=>db.doc('checks/'+id).delete())}else saveLocal()}
+
+const okStr=v=>typeof v==='string'?v:'';
+async function resolveNames(){if(!userCap)return;const ids=[...new Set(Object.values(S.checks).map(c=>c.by).filter(Boolean))].filter(i=>!(i in S.names));if(!ids.length)return;
+ try{const ps=await userCap.profiles(ids);let ch=false;for(const i of ids){const n=ps&&ps[i]&&ps[i].name;if(n){S.names[i]=n;ch=true}else S.names[i]=''}if(ch)renderIdeas()}catch(e){}}
+async function initDb(){
+ try{db=await claude.use('db')}catch(e){db=null}
+ if(!db){loadLocal();S.mode='local';setSync('warn','alleen op dit toestel');renderAll();return}
+ try{userCap=await claude.use('user');if(userCap){S.me=await userCap.id();const cw=await userCap.can('data.write');if(cw===false)S.canWrite=false}}catch(e){}
+ S.mode='db';let got=0;const tm=setTimeout(()=>{if(got<3)setSync('warn','gedeelde gegevens nog niet bereikbaar')},10000);
+ const done=(m)=>{if(!m.fromCache){got++;if(got>=3){clearTimeout(tm);setSync('ok',S.canWrite?'gedeeld · live':'gedeeld · alleen lezen')}}};
+ const err=e=>{clearTimeout(tm);setSync('warn',e&&e.code==='revoked'?'niet meer beschikbaar':'verbinding verbroken')};
+ db.collection('checks').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data()||{};o[d.id]={by:okStr(v.by),at:+v.at||0}});S.checks=o;done(s.metadata);renderLive();resolveNames()},err);
+ db.collection('days').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data()||{};if(L[v.loc])o[d.id]={loc:v.loc,note:okStr(v.note).slice(0,400),o:okStr(v.o).slice(0,500),m:okStr(v.m).slice(0,500),a:okStr(v.a).slice(0,500)}});S.days=o;done(s.metadata);renderLive()},err);
+ db.collection('extra').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data()||{};if(L[v.loc]&&CATS[v.c])o[d.id]={id:d.id,loc:v.loc,c:v.c,t:okStr(v.t).slice(0,80),x:okStr(v.x).slice(0,300),by:okStr(v.by),at:+v.at||0,own:true}});S.extra=o;done(s.metadata);renderLive()},err);
+}
+renderAll();
+{let tries=0;const boot=()=>{if(window.claude&&typeof window.claude.use==='function')initDb();else if(++tries<4)setTimeout(boot,200);else{loadLocal();setSync('warn','alleen op dit toestel');renderAll()}};boot()}
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+addEventListener('hashchange',()=>{const m=location.hash.match(/^#d(\d{4})(\d{2})(\d{2})$/);if(m){const i=DAYS.findIndex(x=>x.d===m[1]+'-'+m[2]+'-'+m[3]);if(i>=0&&i!==cur){cur=i;renderAll()}}});
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowLeft')go(cur-1);if(e.key==='ArrowRight')go(cur+1)});
+}
+</script>
+</body>
+</html>
