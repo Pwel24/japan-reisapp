@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Japan & Korea reisapp v2</title>
+<title>Japan & Korea reisapp v2.1</title>
 <meta name="theme-color" content="#1d2b53">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -50,6 +50,9 @@ header.top{background:var(--ai);color:#fff;padding:14px 0 72px}
 .pgr{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
 .pgk{font-weight:700;color:var(--shu);font-size:13px;padding-top:2px}
 .stay{margin-top:10px;font-size:14px;color:var(--mute)}.stay b{color:var(--ink);font-weight:700;margin-right:4px}.stay a{color:var(--shu);font-weight:500}
+.tip{margin-top:12px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--shu);background:light-dark(#fff5f2,#2a1612)}
+.tip b{display:block;color:var(--shu);font-size:13px;margin-bottom:2px}.tip .w{font-size:13px;color:var(--mute);margin-top:4px}
+.autost{font-size:13px;color:var(--mute);margin:8px 0 0}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:15px}
 .btn.pri{background:var(--shu);border-color:var(--shu);color:#fff}
@@ -102,7 +105,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
+<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.1</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
 <main class="wrap">
   <section class="ticket" id="ticket" aria-live="polite"></section>
   <nav class="strip" id="strip" aria-label="Dagen"></nav>
@@ -110,7 +113,8 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
   <section id="ideas"></section>
   <section id="addbox"></section>
   <section id="overview"></section>
-  <p class="hint">Het schema volgt Programma Japan vs 1.1; het ochtend-, middag- en avondprogramma is een voorstel. Met ‘Dag aanpassen’ verander je de plaats, notities en het programma. In deze webversie worden vinkjes, wijzigingen en eigen ideeën op dit toestel bewaard (niet gedeeld). Ideeën zijn per plaats: wat je in Kyoto afvinkt, staat op alle Kyoto-dagen als gedaan.</p>
+  <p class="autost" id="autost">Automatische tips: nog geen update ontvangen.</p>
+  <p class="hint">Het schema volgt Programma Japan vs 1.1; het ochtend-, middag- en avondprogramma is een voorstel. Met ‘Dag aanpassen’ verander je de plaats, notities en het programma. Tips van Claude worden elke avond om 21:00 Japanse tijd automatisch bijgewerkt. In deze webversie worden vinkjes, wijzigingen en eigen ideeën op dit toestel bewaard (niet gedeeld). Ideeën zijn per plaats: wat je in Kyoto afvinkt, staat op alle Kyoto-dagen als gedaan.</p>
 </main>
 <script>
 {
@@ -410,6 +414,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const WD=['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'],MN=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
 const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const S={checks:{},days:{},extra:{},mode:'local',me:null,names:{},canWrite:true};
+let TIPS={tips:{}};
 let cur=0,filt='all',editing=false,adding=false,db=null,userCap=null;
 const today=iso(new Date());
 {const h=location.hash.replace('#','');const m=h.match(/^d(\d{4})(\d{2})(\d{2})$/);const hd=m?m[1]+'-'+m[2]+'-'+m[3]:null;
@@ -437,6 +442,7 @@ function renderTicket(){
  </div><div class="stamp ${P.k.length>2?'sm':''}" aria-hidden="true">${esc(P.k)}</div></div>
  ${note?`<div class="note"><b>Reis en notities</b>${esc(note)}</div>`:''}
  <div class="pg">${PG.map(([k,v])=>`<div class="pgr"><span class="pgk">${k}</span><span>${esc(v||'—')}</span></div>`).join('')}</div>
+ ${tipHtml(D.d)}
  ${P.stay?`<div class="stay"><b>Overnachting</b> ${P.url?`<a href="${esc(P.url)}" target="_blank" rel="noopener">${esc(P.stay)}</a>`:esc(P.stay)} <span>· ${esc(P.src||'')}</span></div>`:(loc==='flight'?'<div class="stay"><b>Overnachting</b> in het vliegtuig</div>':'')}
  <div class="prog" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="progt">${all.length?`${done} van ${all.length} ideeën voor vandaag gedaan`:'Geen ideeën voor deze dag'}</div>
  <div class="acts"><button class="btn" id="prev" aria-label="Vorige dag">←</button><button class="btn" id="next" aria-label="Volgende dag">→</button>
@@ -449,6 +455,10 @@ function renderTicket(){
  t.querySelector('#edit')?.addEventListener('click',()=>{editing=!editing;renderTicket()});
  if(editing){t.querySelector('#saveDay').onclick=saveDay;t.querySelector('#resetDay').onclick=resetDay}
 }
+function tipHtml(d){const t=TIPS.tips&&TIPS.tips[d];const nd=DAYS[DAYS.findIndex(x=>x.d===d)+1];const tm=d===today&&nd&&TIPS.tips[nd.d];let h='';
+ if(t&&typeof t==='object'){h+=`<div class="tip"><b>${d===today?'Tip voor vandaag':'Tip van Claude'}${t.title?' · '+esc(t.title):''}</b>${esc(t.text||'')}${t.weather?`<div class="w">${esc(t.weather)}</div>`:''}</div>`}
+ if(tm&&typeof tm==='object'){h+=`<div class="tip"><b>Tip voor morgen${tm.title?' · '+esc(tm.title):''}</b>${esc(tm.text||'')}${tm.weather?`<div class="w">${esc(tm.weather)}</div>`:''}</div>`}
+ return h}
 function editPanel(loc,note,PG){
  return `<div class="panel"><label>Overnachting op ${esc(DAYS[cur].d)}<select id="selLoc">${Object.entries(L).map(([k,v])=>`<option value="${k}"${k===loc?' selected':''}>${esc(v.n)}</option>`).join('')}</select></label>
  <label>Reis en notities<textarea id="selNote" maxlength="400">${esc(note)}</textarea></label>${PG.map(([k,v],j)=>`<label>${k}<textarea id="selP${j}" maxlength="500">${esc(v)}</textarea></label>`).join('')}
@@ -496,7 +506,8 @@ function renderOverview(){
  return `<div class="ovr"><button data-l="${l}">${esc(L[l].n)}</button><span class="b"><i style="width:${p}%"></i></span><span class="v">${d}/${a.length}</span></div>`}).join('')}</div>`;
  document.querySelectorAll('#overview [data-l]').forEach(b=>b.onclick=()=>{const i=DAYS.findIndex((_,j)=>dayLoc(j)===b.dataset.l);if(i>=0){go(i);scrollTo({top:0,behavior:'smooth'})}});
 }
-function renderAll(){renderTicket();renderStrip();renderFilters();renderIdeas();renderAdd();renderOverview()}
+function renderAuto(){const el=document.getElementById('autost');if(!el)return;if(TIPS.updated){const u=new Date(TIPS.updated);const ok=!isNaN(u);el.textContent='Automatische tips: laatst bijgewerkt '+(ok?u.toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):String(TIPS.updated))+(TIPS.note?' · '+String(TIPS.note).slice(0,200):'')}}
+function renderAll(){renderAuto();renderTicket();renderStrip();renderFilters();renderIdeas();renderAdd();renderOverview()}
 function renderLive(){if(!editing)renderTicket();renderStrip();renderIdeas();if(!adding)renderAdd();renderOverview()}
 function go(i){if(i<0||i>=DAYS.length)return;cur=i;editing=false;adding=false;const D=DAYS[i].d.replace(/-/g,'');try{history.replaceState(null,'','#d'+D)}catch(e){location.hash='d'+D}renderAll()}
 function setSync(kind,txt){const s=document.getElementById('sync');s.innerHTML=`<span class="dot ${kind}"></span><span></span>`;s.lastChild.textContent=txt}
@@ -536,7 +547,8 @@ async function initDb(){
  db.collection('days').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data()||{};if(L[v.loc])o[d.id]={loc:v.loc,note:okStr(v.note).slice(0,400),o:okStr(v.o).slice(0,500),m:okStr(v.m).slice(0,500),a:okStr(v.a).slice(0,500)}});S.days=o;done(s.metadata);renderLive()},err);
  db.collection('extra').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data()||{};if(L[v.loc]&&CATS[v.c])o[d.id]={id:d.id,loc:v.loc,c:v.c,t:okStr(v.t).slice(0,80),x:okStr(v.x).slice(0,300),by:okStr(v.by),at:+v.at||0,own:true}});S.extra=o;done(s.metadata);renderLive()},err);
 }
-renderAll();
+async function loadTips(){try{const r=await fetch('tips.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&typeof j==='object'){TIPS=j;if(!TIPS.tips||typeof TIPS.tips!=='object')TIPS.tips={};renderAll()}}}catch(e){}}
+renderAll();loadTips();addEventListener('visibilitychange',()=>{if(!document.hidden)loadTips()});
 {let tries=0;const boot=()=>{if(window.claude&&typeof window.claude.use==='function')initDb();else if(++tries<4)setTimeout(boot,200);else{loadLocal();setSync('warn','alleen op dit toestel');renderAll()}};boot()}
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 addEventListener('hashchange',()=>{const m=location.hash.match(/^#d(\d{4})(\d{2})(\d{2})$/);if(m){const i=DAYS.findIndex(x=>x.d===m[1]+'-'+m[2]+'-'+m[3]);if(i>=0&&i!==cur){cur=i;renderAll()}}});

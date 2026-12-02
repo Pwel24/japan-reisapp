@@ -1,4 +1,4 @@
-# Japan & Korea reisapp v2
+# Japan & Korea reisapp v2.1
 
 Statische web-app (geen build nodig) voor de reis van 25 maart – 6 mei 2027.
 
@@ -8,3 +8,7 @@ Cloudflare Pages-instellingen:
 - Build output directory: `/`
 
 Vinkjes en aanpassingen worden in deze webversie per toestel bewaard (localStorage).
+
+## Automatische tips
+`tips.json` wordt tijdens de reis elke avond om ±21:00 Japanse tijd door een geplande Claude-taak bijgewerkt:
+`{"updated": ISO-tijd, "note": tekst, "tips": {"2027-04-14": {"title": "...", "text": "...", "weather": "..."}}}`
