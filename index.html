@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Japan & Korea reisapp v2.3</title>
+<title>Japan & Korea reisapp v2.4</title>
 <meta name="theme-color" content="#1d2b53">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -75,6 +75,7 @@ header.top{background:var(--ai);color:#fff;padding:14px 0 72px}
 .cd{width:9px;height:9px;border-radius:50%;flex:none}
 .c-t{background:var(--shu)}.c-n{background:#2f9e62}.c-e{background:#e0962b}.c-w{background:#7a5bc2}.c-p{background:#6b7489}
 h2{font-size:18px;margin:22px 0 8px}
+.grp{font-size:13px;font-weight:700;color:var(--shu);margin:16px 0 6px;letter-spacing:.01em}
 .list{display:grid;gap:10px}
 .idea{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 10px;position:relative}
 .ck{width:44px;height:44px;border-radius:50%;border:2px dashed var(--line);background:transparent;display:grid;place-items:center;font-family:"Shippori Mincho B1",serif;font-weight:800;color:transparent;font-size:18px;transition:transform .15s}
@@ -107,7 +108,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.3</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
+<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.4</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
 <main class="wrap">
   <section class="ticket" id="ticket" aria-live="polite"></section>
   <nav class="strip" id="strip" aria-label="Dagen"></nav>
@@ -480,16 +481,26 @@ function renderFilters(){
  el.innerHTML=[['all','Alles']].concat(Object.entries(CATS)).map(([k,v])=>`<button class="f${filt===k?' on':''}" data-k="${k}" aria-pressed="${filt===k}">${k!=='all'?`<span class="cd c-${k}"></span>`:''}${v}</button>`).join('');
  el.querySelectorAll('.f').forEach(b=>b.onclick=()=>{filt=b.dataset.k;renderFilters();renderIdeas()});
 }
+function groupHtml(list){if(!list.length)return '';const G={o:[],m:[],a:[],r:[]};for(const it of list)G[partOf(it,cur)||'r'].push(it);
+ const lab={o:'Ochtend',m:'Middag',a:'Avond',r:'Overige ideeën'};const parts=['o','m','a','r'].filter(k=>G[k].length);
+ if(parts.length===1&&parts[0]==='r')return `<div class="list">${G.r.map(card).join('')}</div>`;
+ return parts.map(k=>`<h3 class="grp">${lab[k]}</h3><div class="list">${G[k].map(card).join('')}</div>`).join('')}
 function card(it){
  const c=S.checks[it.id],nm=c?who(c.by):'';
  return `<article class="idea${c?' done':''}"><button class="ck" data-id="${esc(it.id)}" aria-pressed="${!!c}" aria-label="${c?'Gedaan, klik om te herstellen':'Afvinken als gedaan'}: ${esc(it.t)}"${S.canWrite?'':' disabled'}>済</button>
  <div><h3><span class="cd c-${esc(it.c)}"></span>${esc(it.t)}</h3>${it.x?`<p>${esc(it.x)}</p>`:''}
  <div class="sub">${c?`<span>Gedaan${nm?' door '+esc(nm):''}${c.at?' op '+fmtAt(c.at):''}</span>`:''}<span>${esc(CATS[it.c]||'')}</span>${it.q!==undefined||it.c!=='p'?`<a href="${mapUrl(it)}" target="_blank" rel="noopener">Kaart</a>`:''}${it.own&&S.canWrite?`<button class="delx" data-del="${esc(it.id)}">verwijderen</button>`:''}</div></div></article>`}
+const KSTOP=new Set('tempel tempels heiligdom museum markt park tuin tuinen bij avond vroeg naar alleen buiten onderweg dagtocht alternatief opening zonsopkomst eigen reis shinjuku seoul kyoto tokyo osaka naoshima door'.split(' '));
+function ideaKeys(t){let p=String(t).replace(/\(.*?\)/g,'');const ci=p.indexOf(':');if(ci>0){const rest=p.slice(ci+1);if(/\p{Lu}/u.test(rest))p=rest}
+ return p.split(/[:,]| en | of /).flatMap(x=>x.trim().split(/\s+/)).map(w=>w.replace(/[^\p{L}\p{N}-]/gu,'')).filter(w=>w.length>=4&&/^\p{Lu}/u.test(w)&&!KSTOP.has(w.toLowerCase())).map(w=>w.toLowerCase())}
+function partOf(it,i){const ks=ideaKeys(it.t);if(!ks.length)return null;const T={o:dayVal(i,'o').toLowerCase(),m:dayVal(i,'m').toLowerCase(),a:dayVal(i,'a').toLowerCase()};
+ const sc={};for(const p of ['o','m','a'])sc[p]=ks.filter(k=>T[p].includes(k)).length;const best=Math.max(sc.o,sc.m,sc.a);if(!best)return null;
+ const cand=['o','m','a'].filter(p=>sc[p]===best);if(cand.length>1){const tl=it.t.toLowerCase();if(/avond|nacht|schemer/.test(tl)&&cand.includes('a'))return 'a';if(/vroeg|zonsopkomst|opening|ochtend/.test(tl)&&cand.includes('o'))return 'o'}return cand[0]}
 function renderIdeas(){
  const locs=dayLocs(cur),loc=locs[0],all=locs.flatMap(ideasFor).filter(x=>filt==='all'||x.c===filt);
  const open=all.filter(x=>!S.checks[x.id]),done=all.filter(x=>S.checks[x.id]);
  document.getElementById('ideas').innerHTML=`<h2>${loc==='flight'?'Ideeën':'Ideeën in '+locs.map(l=>esc(L[l].n)).join(' en ')}</h2>
- <div class="list">${open.map(card).join('')||`<p class="empty">${all.length?'Alles in deze categorie is gedaan.':(loc==='flight'?'Vandaag alleen reizen. Goede vlucht!':'Nog geen ideeën in deze categorie.')}</p>`}</div>
+ ${groupHtml(open)||`<p class="empty">${all.length?'Alles in deze categorie is gedaan.':(loc==='flight'?'Vandaag alleen reizen. Goede vlucht!':'Nog geen ideeën in deze categorie.')}</p>`}
  ${done.length?`<details class="done-box"${done.length<4?' open':''}><summary>Gedaan (${done.length})</summary><div class="list">${done.map(card).join('')}</div></details>`:''}`;
  document.querySelectorAll('#ideas .ck').forEach(b=>b.onclick=()=>toggle(b.dataset.id));
  document.querySelectorAll('#ideas [data-del]').forEach(b=>b.onclick=()=>delExtra(b.dataset.del));

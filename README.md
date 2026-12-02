@@ -1,4 +1,4 @@
-# Japan & Korea reisapp v2.3
+# Japan & Korea reisapp v2.4
 
 Statische web-app (geen build nodig) voor de reis van 25 maart – 6 mei 2027.
 
