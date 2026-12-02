@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Japan & Korea reisapp v2.2</title>
+<title>Japan & Korea reisapp v2.3</title>
 <meta name="theme-color" content="#1d2b53">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -48,6 +48,8 @@ header.top{background:var(--ai);color:#fff;padding:14px 0 72px}
 .note b{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-bottom:2px}
 .pg{display:grid;gap:0;margin-top:12px;border-top:1px solid var(--line)}
 .pgr{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.adj{display:block;font-style:normal;font-weight:500;font-size:11px;color:var(--mute);margin-top:2px}
+.orig{margin-top:6px;font-size:13px;color:var(--mute)}.orig summary{cursor:pointer;color:var(--shu);min-height:32px;display:flex;align-items:center}
 .pgk{font-weight:700;color:var(--shu);font-size:13px;padding-top:2px}
 .stay{margin-top:10px;font-size:14px;color:var(--mute)}.stay b{color:var(--ink);font-weight:700;margin-right:4px}.stay a{color:var(--shu);font-weight:500}
 .tip{margin-top:12px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--shu);background:light-dark(#fff5f2,#2a1612)}
@@ -105,7 +107,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.2</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
+<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.3</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
 <main class="wrap">
   <section class="ticket" id="ticket" aria-live="polite"></section>
   <nav class="strip" id="strip" aria-label="Dagen"></nav>
@@ -114,7 +116,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
   <section id="addbox"></section>
   <section id="overview"></section>
   <p class="autost" id="autost">Automatische tips: nog geen update ontvangen.</p>
-  <p class="hint">Het schema volgt Programma Japan vs 1.1; het ochtend-, middag- en avondprogramma is een voorstel. Met ‘Dag aanpassen’ verander je de plaats, notities en het programma. Je vinkjes, aanpassingen en eigen ideeën worden alleen op deze telefoon bewaard; anderen zien ze niet. De tips van Claude zijn voor iedereen hetzelfde en worden tijdens de reis elke avond om 21:00 Japanse tijd bijgewerkt. Ideeën horen bij een plaats: wat je in Kyoto afvinkt, staat op alle Kyoto-dagen als gedaan.</p>
+  <p class="hint">Het schema volgt Programma Japan vs 1.1; het ochtend-, middag- en avondprogramma is een voorstel. Met ‘Dag aanpassen’ verander je de plaats, notities en het programma. Je vinkjes, aanpassingen en eigen ideeën worden alleen op deze telefoon bewaard; anderen zien ze niet. De tips van Claude zijn voor iedereen hetzelfde en worden tijdens de reis elke avond om 21:00 Japanse tijd bijgewerkt; waar nodig past Claude dan ook het programma van de volgende dag aan (gemarkeerd met ‘aangepast’). Je eigen aanpassingen gaan altijd voor. Ideeën horen bij een plaats: wat je in Kyoto afvinkt, staat op alle Kyoto-dagen als gedaan.</p>
 </main>
 <script>
 {
@@ -420,7 +422,10 @@ const today=iso(new Date());
 {const h=location.hash.replace('#','');const m=h.match(/^d(\d{4})(\d{2})(\d{2})$/);const hd=m?m[1]+'-'+m[2]+'-'+m[3]:null;
  let i=DAYS.findIndex(x=>x.d===(hd||today));if(i<0)i=today>DAYS[DAYS.length-1].d?DAYS.length-1:0;cur=i}
 const dayLoc=i=>{const o=S.days[DAYS[i].d];return (o&&L[o.loc])?o.loc:DAYS[i].loc};
-const dayVal=(i,f)=>{const o=S.days[DAYS[i].d];return (o&&typeof o[f]==='string')?o[f]:DAYS[i][f]};
+const userVal=(i,f)=>{const o=S.days[DAYS[i].d];return (o&&typeof o[f]==='string')?o[f]:null};
+const claudeVal=(i,f)=>{if(!['o','m','a'].includes(f))return null;const t=TIPS.tips&&TIPS.tips[DAYS[i].d];return (t&&typeof t[f]==='string'&&t[f].trim())?t[f].slice(0,600):null};
+const dayVal=(i,f)=>{const u=userVal(i,f);if(u!==null)return u;const c=claudeVal(i,f);return c!==null?c:DAYS[i][f]};
+const isAdj=(i,f)=>userVal(i,f)===null&&claudeVal(i,f)!==null&&claudeVal(i,f)!==DAYS[i][f];
 const dayNote=i=>dayVal(i,'note');
 const dayLocs=i=>{const l=dayLoc(i);return [l,...DAYS[i].also.filter(x=>x!==l)]};
 const ideasFor=loc=>[...(IDEAS[loc]||[]),...Object.values(S.extra).filter(e=>e.loc===loc).sort((a,b)=>(a.at||0)-(b.at||0))];
@@ -433,7 +438,7 @@ function renderTicket(){
  const before=today<DAYS[0].d,days=Math.round((pd(DAYS[0].d)-pd(today))/864e5);
  const group=D.d<'2027-04-11'?'Paul, Mil, Pim en Coen':(D.d==='2027-04-11'?'Afscheid van Pim en Coen':'Paul en Mil');
  const all=dayLocs(cur).flatMap(ideasFor),done=all.filter(x=>S.checks[x.id]).length,pct=all.length?Math.round(done/all.length*100):0;
- const note=dayNote(cur),PG=[['Ochtend',dayVal(cur,'o')],['Middag',dayVal(cur,'m')],['Avond',dayVal(cur,'a')]];
+ const note=dayNote(cur),PG=[['Ochtend',dayVal(cur,'o'),'o'],['Middag',dayVal(cur,'m'),'m'],['Avond',dayVal(cur,'a'),'a']];
  document.getElementById('ticket').innerHTML=`<div class="tk"><div>
  <div class="wd">${WD[dt.getDay()]}${D.d===today?' · vandaag':''}</div>
  <div class="date">${dt.getDate()} ${MN[dt.getMonth()]}</div>
@@ -441,7 +446,7 @@ function renderTicket(){
  <div class="meta"><span class="tag">Dag ${cur+1} van ${DAYS.length}</span><span class="tag">${group}</span>${before&&cur===0?`<span class="tag">nog ${days} dagen</span>`:''}</div>
  </div><div class="stamp ${P.k.length>2?'sm':''}" aria-hidden="true">${esc(P.k)}</div></div>
  ${note?`<div class="note"><b>Reis en notities</b>${esc(note)}</div>`:''}
- <div class="pg">${PG.map(([k,v])=>`<div class="pgr"><span class="pgk">${k}</span><span>${esc(v||'—')}</span></div>`).join('')}</div>
+ <div class="pg">${PG.map(([k,v,f])=>{const adj=isAdj(cur,f);return `<div class="pgr"><span class="pgk">${k}${adj?'<i class="adj">aangepast</i>':''}</span><span>${esc(v||'—')}${adj?`<details class="orig"><summary>Oorspronkelijk voorstel</summary>${esc(DAYS[cur][f])}</details>`:''}</span></div>`}).join('')}</div>
  ${tipHtml(D.d)}
  ${P.stay?`<div class="stay"><b>Overnachting</b> ${P.url?`<a href="${esc(P.url)}" target="_blank" rel="noopener">${esc(P.stay)}</a>`:esc(P.stay)} <span>· ${esc(P.src||'')}</span></div>`:(loc==='flight'?'<div class="stay"><b>Overnachting</b> in het vliegtuig</div>':'')}
  <div class="prog" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="progt">${all.length?`${done} van ${all.length} ideeën voor vandaag gedaan`:'Geen ideeën voor deze dag'}</div>
