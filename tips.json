@@ -1,1 +1,11 @@
-{"updated":null,"note":"","tips":{}}
+{
+  "updated": "2026-12-02T13:03:08+01:00",
+  "note": "Test geslaagd",
+  "tips": {
+    "2027-03-25": {
+      "title": "Test",
+      "text": "Dit is een testtip, automatisch geschreven door een geplande Claude-taak op 2 dec 13:03 (Nederlandse tijd). Zie je dit, dan werkt de keten Claude → GitHub → Cloudflare → app.",
+      "weather": ""
+    }
+  }
+}
