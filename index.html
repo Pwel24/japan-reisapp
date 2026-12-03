@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Japan & Korea reisapp v2.5</title>
+<title>Japan & Korea reisapp v2.6</title>
 <meta name="theme-color" content="#1d2b53">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -109,7 +109,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.5</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
+<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.6</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
 <main class="wrap">
   <section class="ticket" id="ticket" aria-live="polite"></section>
   <nav class="strip" id="strip" aria-label="Dagen"></nav>
@@ -486,15 +486,17 @@ function isAltAt(it,i,p){const ks=ideaKeys(it.t);const txt=(p==='n'?dayNote(i):d
 function planInfo(it){const out=[];DAYS.forEach((_,i)=>{if(!dayLocs(i).includes(it.loc))return;const p=partOf(it,i);if(p)out.push({i,p,alt:isAltAt(it,i,p)});else{const ks=ideaKeys(it.t);const nt=(dayNote(i)||'').toLowerCase();if(ks.length&&ks.some(k=>nt.includes(k))&&/alternatief|idee|optione/.test(nt))out.push({i,p:'n',alt:true})}});return out}
 const PL={o:'ochtend',m:'middag',a:'avond',n:'dagtocht'};
 function dlab(i){const d=pd(DAYS[i].d);return WD[d.getDay()].slice(0,2)+' '+d.getDate()+' '+MN[d.getMonth()]}
-function infoLine(it){if(it.own)return '';const pi=planInfo(it).filter(x=>x.i!==cur);const here=planInfo(it).find(x=>x.i===cur);let h='';
- if(here&&here.alt)h+=here.p==='n'?'In plaats van het geplande dagprogramma':'Alternatief in het programma van vandaag';
+function missedOf(it){if(S.checks[it.id]||it.c==='p')return [];return planInfo(it).filter(x=>x.i<cur&&!x.alt&&x.p!=='n'&&DAYS[x.i].d<today)}
+function infoLine(it){if(it.own)return '';const ms=missedOf(it);const msI=new Set(ms.map(x=>x.i));const pi=planInfo(it).filter(x=>x.i!==cur&&!msI.has(x.i));const here=planInfo(it).find(x=>x.i===cur);let h='';
+ if(ms.length)h+='Stond op '+ms.slice(-2).map(x=>dlab(x.i)+', '+PL[x.p]).join('; ')+' · niet afgevinkt';
+ if(here&&here.alt)h+=(h?' · ':'')+(here.p==='n'?'In plaats van het geplande dagprogramma':'Alternatief in het programma van vandaag');
  const fixed=pi.filter(x=>!x.alt),alt=pi.filter(x=>x.alt);
  if(fixed.length)h+=(h?' · ':'')+'Ook gepland: '+fixed.slice(0,2).map(x=>dlab(x.i)+', '+PL[x.p]).join('; ');
  if(alt.length&&!fixed.length)h+=(h?' · ':'')+'Alternatief op '+alt.slice(0,2).map(x=>dlab(x.i)+', '+PL[x.p]).join('; ');
  return h}
-function groupHtml(list){if(!list.length)return '';const G={o:[],m:[],a:[],v:[],e:[],x:[],p:[]};
- for(const it of list){const p=partOf(it,cur);if(p){G[p].push(it);continue}if(planInfo(it).some(x=>x.i===cur&&x.p==='n')){G.v.push(it);continue}if(it.c==='p'&&!it.own){G.p.push(it);continue}const pi=planInfo(it).filter(x=>x.i!==cur);(pi.length?G.e:G.x).push(it)}
- const lab={o:'Ochtend',m:'Middag',a:'Avond',v:'Alternatief voor vandaag',e:'Op een andere dag in het programma',x:'Extra ideeën, niet ingepland',p:'Praktische tips'};const parts=['o','m','a','v','e','x','p'].filter(k=>G[k].length);
+function groupHtml(list){if(!list.length)return '';const G={g:[],o:[],m:[],a:[],v:[],e:[],x:[],p:[]};
+ for(const it of list){const p=partOf(it,cur);if(p){G[p].push(it);continue}if(missedOf(it).length){G.g.push(it);continue}if(planInfo(it).some(x=>x.i===cur&&x.p==='n')){G.v.push(it);continue}if(it.c==='p'&&!it.own){G.p.push(it);continue}const pi=planInfo(it).filter(x=>x.i!==cur);(pi.length?G.e:G.x).push(it)}
+ const lab={g:'Nog open van eerdere dagen',o:'Ochtend',m:'Middag',a:'Avond',v:'Alternatief voor vandaag',e:'Op een andere dag in het programma',x:'Extra ideeën, niet ingepland',p:'Praktische tips'};const parts=['g','o','m','a','v','e','x','p'].filter(k=>G[k].length);
  return parts.map(k=>`<h3 class="grp">${lab[k]}</h3><div class="list">${G[k].map(card).join('')}</div>`).join('')}
 function card(it){
  const c=S.checks[it.id],nm=c?who(c.by):'';
