@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Japan & Korea reisapp v2.11</title>
+<title>Japan & Korea reisapp v2.12</title>
 <meta name="theme-color" content="#1d2b53">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -118,10 +118,9 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.11</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
+<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.12</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
 <main class="wrap">
   <section class="ticket" id="ticket" aria-live="polite"></section>
-  <div class="filters" id="filters" role="group" aria-label="Soort idee"></div>
   <section id="ideas"></section>
   <section id="addbox"></section>
   <section id="overview"></section>
@@ -628,7 +627,7 @@ function renderOverview(){
  document.querySelectorAll('#overview [data-l]').forEach(b=>b.onclick=()=>{const i=DAYS.findIndex((_,j)=>dayLoc(j)===b.dataset.l);if(i>=0){go(i);scrollTo({top:0,behavior:'smooth'})}});
 }
 function renderAuto(){const el=document.getElementById('autost');if(!el)return;if(TIPS.updated){const u=new Date(TIPS.updated);const ok=!isNaN(u);el.textContent='Automatische tips: laatst bijgewerkt '+(ok?u.toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):String(TIPS.updated))+(TIPS.note?' · '+String(TIPS.note).slice(0,200):'')}}
-function renderAll(){renderAuto();renderTicket();renderFilters();renderIdeas();renderAdd();renderOverview()}
+function renderAll(){renderAuto();renderTicket();renderIdeas();renderAdd();renderOverview()}
 function renderLive(){if(!editing)renderTicket();renderIdeas();if(!adding)renderAdd();renderOverview()}
 function go(i){if(i<0||i>=DAYS.length)return;cur=i;editing=false;adding=false;const D=DAYS[i].d.replace(/-/g,'');try{history.replaceState(null,'','#d'+D)}catch(e){location.hash='d'+D}renderAll()}
 function setSync(kind,txt){const s=document.getElementById('sync');s.innerHTML=`<span class="dot ${kind}"></span><span></span>`;s.lastChild.textContent=txt}
