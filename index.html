@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Japan & Korea reisapp v2.6</title>
+<title>Japan & Korea reisapp v2.7</title>
 <meta name="theme-color" content="#1d2b53">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -55,6 +55,10 @@ header.top{background:var(--ai);color:#fff;padding:14px 0 72px}
 .tip{margin-top:12px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--shu);background:light-dark(#fff5f2,#2a1612)}
 .tip b{display:block;color:var(--shu);font-size:13px;margin-bottom:2px}.tip .w{font-size:13px;color:var(--mute);margin-top:4px}
 .autost{font-size:13px;color:var(--mute);margin:8px 0 0}
+.trb{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--ai2)}.trb>b{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-bottom:2px}
+.trr{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:5px 0;font-size:14px}.trk{font-weight:700;font-size:13px;color:var(--ink)}
+.trl{display:inline-block;margin-top:4px;font-size:13px;color:var(--shu);font-weight:500;text-decoration:none}
+#ovgids h2{margin-top:28px}#ovgids details{border:1px solid var(--line);border-radius:12px;padding:0 14px;margin-top:8px;background:var(--card)}#ovgids summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center}#ovgids details>div{padding:0 0 12px;font-size:15px}#ovgids ul{margin:4px 0;padding-left:20px}#ovgids li{margin:4px 0}.small{font-size:13px;color:var(--mute)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:15px}
 .btn.pri{background:var(--shu);border-color:var(--shu);color:#fff}
@@ -109,7 +113,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.6</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
+<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.7</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
 <main class="wrap">
   <section class="ticket" id="ticket" aria-live="polite"></section>
   <nav class="strip" id="strip" aria-label="Dagen"></nav>
@@ -117,6 +121,54 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
   <section id="ideas"></section>
   <section id="addbox"></section>
   <section id="overview"></section>
+<section id="ovgids">
+  <h2>OV-gids</h2>
+  <p class="small">Prijzen per persoon, gecontroleerd in december 2026. Check ze vlak voor vertrek nog eens; tarieven en regels veranderen regelmatig.</p>
+  <details open><summary>In het kort: wat ik jullie aanraad</summary><div><ul>
+   <li><b>Geen landelijke Japan Rail Pass.</b> De 21-dagenpas kost ¥100.000–105.000. Jullie losse JR-ritten tussen 2 en 23 april komen naar mijn schatting uit op ±¥70.000–80.000.</li>
+   <li><b>Losse Shinkansen-kaartjes via de SmartEX-app</b> voor 2, 3, 13, 16 en 19 april.</li>
+   <li><b>Northern Kyushu Rail Pass, 5 dagen (19–23 april), ¥17.000</b> voor Nagasaki, Beppu en terug naar Hakata. Losse kaartjes kosten meer.</li>
+   <li><b>Suica in Apple Wallet</b> voor al het andere: metro, lokale treinen, bussen, de ferry naar Miyajima en kleine aankopen.</li>
+   <li><b>Koyasan World Heritage Digital Ticket</b> voor Koyasan (12–13 april).</li>
+   <li><b>Korea:</b> KTX-kaartjes los boeken, en een T-money-kaart voor metro en bus.</li>
+  </ul></div></details>
+  <details><summary>Suica op je iPhone</summary><div><ul>
+   <li>Wallet-app → + → Vervoerskaart → Suica. Elke reiziger een eigen Suica op de eigen telefoon.</li>
+   <li>Opwaarderen in Wallet gaat het best met een <b>Mastercard of American Express</b>. Met een buitenlandse Visa mislukt het soms.</li>
+   <li>Lukt het niet, waardeer dan contant op bij een kaartautomaat op het station of aan de kassa van een konbini.</li>
+   <li>Zet Suica op ‘Express-modus’: dan hoef je de telefoon niet te ontgrendelen bij de poort.</li>
+  </ul></div></details>
+  <details><summary>Shinkansen boeken met SmartEX</summary><div><ul>
+   <li>Download de app ‘Shinkansen smartEX’ en maak thuis een account met je creditcard. Je naam moet in Romeinse letters, precies zoals op de kaart.</li>
+   <li>Werkt voor de Tokaido-, Sanyo- en Kyushu-Shinkansen: Tokyo, Nagoya, Kyoto, Osaka, Okayama, Hiroshima, Hakata.</li>
+   <li>Koppel je Suica: dan loop je zonder papieren kaartje door de poort.</li>
+   <li>Boek ruim op tijd, zeker begin april (kersenbloei). Met ‘EX Hayatoku 7’ is de Nozomi goedkoper als je minstens 7 dagen vooraf boekt.</li>
+   <li>Niet in SmartEX: de Shinano (Nagoya–Nakatsugawa/Nagiso). Die koop je in Japan bij een JR-automaat of het loket.</li>
+  </ul></div></details>
+  <details><summary>Bagage</summary><div><ul>
+   <li>Koffers tot 160 cm (lengte + breedte + hoogte samen) mogen zonder reservering mee.</li>
+   <li>160–250 cm: op de Tokaido-, Sanyo-, Kyushu- en Nishi-Kyushu-Shinkansen moet je vooraf een plaats met bagageruimte reserveren (gratis, kan in SmartEX). Groter dan 250 cm mag niet mee.</li>
+   <li>Takkyubin (koffers vooruit sturen): op 1 april van Tokyo naar Kyoto, en op 11 april van Osaka naar Naoshima. Zo reizen jullie naar Magome en Koyasan met een dagpak.</li>
+  </ul></div></details>
+  <details><summary>Korea</summary><div><ul>
+   <li>KTX boeken via de app Korail Talk, letskorail.com of Klook/Trip.com. Vanaf oktober 2026 kun je 60 dagen vooraf boeken. Paspoort mee in de trein.</li>
+   <li>T-money-kaart: te koop en op te waarderen bij convenience stores, alleen met contant geld. Voor metro, bus en taxi.</li>
+   <li>Google Maps navigeert slecht in Korea. Gebruik Naver Map of KakaoMap.</li>
+   <li>Incheon: AREX Express vanaf Seoul Station.</li>
+  </ul></div></details>
+  <details><summary>Wanneer boeken? (checklist)</summary><div><ul>
+   <li><b>Nu:</b> de vlucht Fukuoka → Busan (25 april). Een SmartEX-account aanmaken.</li>
+   <li><b>Voor vertrek:</b> Suica in Wallet zetten. Online kopen: de Northern Kyushu Rail Pass en het Koyasan Digital Ticket.</li>
+   <li><b>Vanaf ±60 dagen vooraf (eind februari):</b> de KTX Busan → Singyeongju (29 april) en Singyeongju → Seoul (1 mei).</li>
+   <li><b>Vanaf ±1 maand vooraf:</b> de Shinkansen-ritten in SmartEX (2, 3, 13, 16, 19 april) en de Yufuin no Mori (21 april). Plaatsreserveringen gaan in Japan meestal een maand vooraf om 10:00 open.</li>
+   <li><b>In Japan:</b> de Shinano-kaartjes (Nagoya, 2 april), de Rapi:t voor Pim en Coen (11 april), en takkyubin op 1 en 11 april.</li>
+  </ul></div></details>
+  <details><summary>Handige apps</summary><div><ul>
+   <li>Google Maps (Japan): routes met treintijden en perrons.</li>
+   <li>Shinkansen smartEX, Korail Talk, Naver Map.</li>
+   <li>Visit Japan Web (QR-code voor aankomst).</li>
+  </ul></div></details>
+</section>
   <p class="autost" id="autost">Automatische tips: nog geen update ontvangen.</p>
   <p class="hint">Het schema volgt Programma Japan vs 1.1; het ochtend-, middag- en avondprogramma is een voorstel. Met ‘Dag aanpassen’ verander je de plaats, notities en het programma. Je vinkjes, aanpassingen en eigen ideeën worden alleen op deze telefoon bewaard; anderen zien ze niet. De tips van Claude zijn voor iedereen hetzelfde en worden tijdens de reis elke avond om 21:00 Japanse tijd bijgewerkt; waar nodig past Claude dan ook het programma van de volgende dag aan (gemarkeerd met ‘aangepast’). Je eigen aanpassingen gaan altijd voor. Ideeën horen bij een plaats: wat je in Kyoto afvinkt, staat op alle Kyoto-dagen als gedaan.</p>
 </main>
@@ -185,6 +237,33 @@ const D=[
 ['2027-05-04','seoul','DMZ-dagtocht (vooraf boeken, paspoort mee) of stadswijken.','DMZ-tour, meestal Imjingak, een infiltratietunnel en het Dora-uitzichtpunt. Alternatief: Seongsu-dong en Seoul Forest.','Terug rond 15:00 van de DMZ; anders Seongsu-cafés en conceptstores.','Hongdae: straatmuzikanten en jonge sfeer.'],
 ['2027-05-05','seoul','Kinderdag: nationale feestdag, parken en paleizen zijn druk.','Bongeunsa (tempel tussen de torens van Gangnam) en de Starfield-bibliotheek in COEX.','Souvenirs in Insadong of Myeongdong; bij het verblijf de DDP.','Afscheidsdiner: Korean BBQ met soju. Inpakken.'],
 ['2027-05-06','seoul','Terugvlucht. Dongmyo → Seoul Station (lijn 1, ±10 min), AREX-express naar Incheon (±45 min).','Ontbijt, laatste wandeling, uitchecken.','Naar Incheon; reken 3 uur voor vertrek op het vliegveld te zijn.','Vlucht naar Amsterdam.']];
+/* Vervoersadvies per reisdag: [label, tekst] */
+const TR={
+'2027-03-26':[['Route','Narita: Narita Express of Keisei Skyliner (±1–1,5 uur). Haneda: Keikyu of monorail plus JR (±45 min tot 1 uur).'],['Kaartje','Met Suica (zet hem thuis al in Apple Wallet) of losse kaartjes aan de automaat. Bij de Narita Express kun je ook bij het loket kopen.'],['Let op','Elk een eigen Suica op de eigen telefoon.']],
+'2027-03-29':[['Route','JR Shonan-Shinjuku-lijn Shinjuku → Kita-Kamakura (±1 uur), Enoden-treintje naar Hase en Enoshima, terug met de Odakyu vanaf Katase-Enoshima naar Shinjuku.'],['Kaartje','Alles met Suica, niets reserveren.']],
+'2027-04-01':[['Koffers','Stuur vandaag de koffers met takkyubin (Yamato, ook via veel konbini) naar Samurai Suite in Kyoto; ze komen meestal de volgende dag aan. Vraag vooraf of de accommodatie pakketten aanneemt.']],
+'2027-04-02':[['Route','Shinjuku → Tokyo of Shinagawa (Suica) → Shinkansen Nozomi naar Nagoya (±1 u 35) → Limited Express Shinano naar Nakatsugawa (±50 min) → bus naar Magome (±25 min).'],['Kaartje','Shinkansen via de SmartEX-app (vooraf reserveren, met Suica door de poort). De Shinano koop je met plaatsreservering bij een JR-automaat of het JR-loket in Nagoya.'],['Tip','Koop in Nakatsugawa meteen ook het kaartje Nagiso → Nagoya voor morgen, met reservering in een Shinano die in Nagiso stopt (niet elke Shinano stopt daar).'],['Let op','De bus naar Magome: houd contant geld bij de hand.']],
+'2027-04-03':[['Route','Vroege bus Nakatsugawa → Magome, wandeling naar Tsumago, bus of ±1 uur lopen naar station Nagiso → Shinano naar Nagoya (±1 u 15) → Shinkansen naar Kyoto (±35 min).'],['Kaartje','Shinano: kaartje van gisteren. Nagoya → Kyoto: SmartEX.'],['Let op','Alleen een dagpak; de koffers staan in Kyoto.']],
+'2027-04-04':[['Route','JR Nara-lijn: Kyoto → Inari (Fushimi Inari, ±5 min) en daarna door naar Nara (±45 min). Terug met JR of Kintetsu.'],['Kaartje','Suica, niets reserveren.']],
+'2027-04-07':[['Route','Kyoto → Osaka met de JR Special Rapid (±30 min).'],['Kaartje','Suica, niets reserveren. Met koffers: neem een trein buiten de spits.']],
+'2027-04-08':[['Route','Goedkoop: JR Special Rapid Osaka → Himeji (±1 uur). Snel: Shinkansen Shin-Osaka → Himeji (±30–40 min).'],['Kaartje','Special Rapid met Suica; de Shinkansen via SmartEX.']],
+'2027-04-10':[['Route','Naar USJ: JR naar Universal City (via Nishikujo, Yumesaki-lijn).'],['Kaartje','Suica.']],
+'2027-04-11':[['Route','Pim en Coen: Nankai Rapi:t vanaf Namba naar KIX (±40 min), of JR Haruka vanaf Shin-Osaka/Tennoji.'],['Kaartje','Rapi:t heeft gereserveerde plaatsen: kaartje bij het Nankai-loket of online. De gewone Nankai Airport Express kan met Suica.'],['Koffers','Stuur jullie koffers vandaag met takkyubin naar One Rest op Naoshima (overleg met de verhuurder); naar de eilanden kan het twee dagen duren. Naar Koyasan met een dagpak.']],
+'2027-04-12':[['Route','Nankai Koya-lijn Namba → Gokurakubashi, kabelbaan (±5 min) en bus naar Shojoshin-in (halte Okunoin-mae/Ichinohashi). Totaal ±2 uur.'],['Kaartje','Koyasan World Heritage Digital Ticket (±¥3.980 vanaf Namba): heen en terug, plus 2 dagen de bussen op Koyasan. Online kopen, je hebt een smartphone en creditcard nodig.'],['Let op','De Limited Express ‘Koya’ en de toeristentrein GRAN Tenku kosten extra; de gewone express is prima. De terugrit van het ticket gebruik je morgen.']],
+'2027-04-13':[['Route','Koyasan → Namba (retour van het Koyasan-ticket) → metro Midosuji naar Shin-Osaka → Shinkansen naar Okayama (±45 min) → JR Uno-lijn naar Uno (±50 min) → ferry naar Miyanoura (±20 min).'],['Kaartje','Metro en Uno-lijn met Suica; Shinkansen via SmartEX; ferry (¥370 p.p.) aan het loket in de haven van Uno.'],['Let op','Reken op ±5 uur. Ferry en passagiersboot vertrekken van verschillende pieren.']],
+'2027-04-15':[['Route','Snelle boot Miyanoura (Naoshima) → Ieura (Teshima). Op Teshima e-bike of de pendelbus.'],['Kaartje','Aan het loket in de haven, kort voor vertrek.'],['Let op','De boot vaart van maart tot november niet op dinsdag; donderdag is goed. Er zijn weinig afvaarten: check de dienstregeling van Shikoku Kisen en de laatste boot terug.']],
+'2027-04-16':[['Route','Ferry Miyanoura → Uno → JR naar Okayama (Suica) → Shinkansen naar Hiroshima (±35 min).'],['Kaartje','Shinkansen via SmartEX.'],['Bagage','Vanaf hier hebben jullie de koffers weer bij je. Koffers met een totale maat (l+b+h) van meer dan 160 cm: reserveer in SmartEX een plaats met bagageruimte (gratis).']],
+'2027-04-18':[['Route','JR Sanyo-lijn Hiroshima → Miyajimaguchi (±30 min) en de JR-ferry naar Miyajima (±10 min).'],['Kaartje','Trein en JR-ferry met Suica. Bij de ferry betaal je ¥100 bezoekersheffing.']],
+'2027-04-19':[['Route','Ferry en trein terug naar Hiroshima → Shinkansen naar Hakata (±1 uur) → Relay Kamome naar Takeo-Onsen → Nishi-Kyushu Shinkansen naar Nagasaki.'],['Kaartje','Hiroshima → Hakata via SmartEX (dit deel valt niet onder de Kyushu-pas). Vanaf Hakata: Northern Kyushu Rail Pass, 5 dagen (19–23 april, ¥17.000 p.p.). Ophalen of activeren in Hakata en de plaatsen voor vandaag meteen reserveren.'],['Bagage','Koffers groter dan 160 cm: plaats met bagageruimte reserveren (ook op de Nishi-Kyushu Shinkansen).']],
+'2027-04-21':[['Route','Nagasaki → Takeo-Onsen → Hakata, dan de Sonic naar Beppu (±2 uur). Of de Yufuin no Mori vanaf Hakata, met een stop in Yufuin.'],['Kaartje','Northern Kyushu Rail Pass: plaatsreserveringen zijn inbegrepen.'],['Let op','De Yufuin no Mori heeft alleen gereserveerde plaatsen en is snel vol: reserveer ±1 maand vooraf via de online reservering van JR Kyushu.']],
+'2027-04-23':[['Route','Sonic Beppu → Hakata (±2 uur). Voor Usa Jingu: uitstappen in Usa (niet elke Sonic stopt daar), dan bus of taxi.'],['Kaartje','Laatste dag van de Northern Kyushu Rail Pass.']],
+'2027-04-24':[['Route','Naar Dazaifu met de Nishitetsu-lijn vanaf Tenjin (±30–40 min).'],['Kaartje','Suica werkt ook op de Nishitetsu. Geen JR, dus niet in de pas (die is gisteren afgelopen).']],
+'2027-04-25':[['Route','Vlucht Fukuoka → Busan (±1 uur). Het vliegveld ligt 5 minuten met de metro van Hakata.'],['Let op','25 april is een zondag; de Camellia-ferry vaart volgens de gevonden dienstregeling alleen op werkdagen. Boek de vlucht ruim vooraf.']],
+'2027-04-26':[['Vervoer','Metro en bus in Busan met T-money (te koop en op te waarderen bij convenience stores, alleen contant). Naver Map of KakaoMap voor routes.']],
+'2027-04-29':[['Route','KTX Busan → Singyeongju (±30 min), dan bus of taxi naar het centrum (±20 min). Of de intercitybus vanaf Busan Nopo, die in het centrum van Gyeongju stopt.'],['Kaartje','KTX via de app Korail Talk, letskorail.com of Klook/Trip.com. Boeken kan vanaf 60 dagen vooraf. Neem je paspoort mee in de trein.']],
+'2027-04-30':[['Route','Bus 10 of 11 naar Bulguksa (±40 min); naar Seokguram met de pendelbus of te voet.'],['Kaartje','T-money.']],
+'2027-05-01':[['Route','Bus of taxi naar Singyeongju, KTX naar Seoul Station (±2 uur), metro lijn 1 naar Dongmyo.'],['Kaartje','KTX: Korail Talk, letskorail.com of Klook/Trip.com, vanaf 60 dagen vooraf. Metro met T-money.']],
+'2027-05-06':[['Route','Metro lijn 1 Dongmyo → Seoul Station (±10 min), AREX Express naar Incheon (±45 min).'],['Kaartje','AREX Express: kaartje bij het AREX-loket of de automaat op Seoul Station.']]};
 const DAYS=D.map(([d,loc,note,o,m,a,also])=>({d,loc,note,o,m,a,also:also&&also!==loc?[also]:[]}));
 const I={
 tokyo:[
@@ -449,6 +528,7 @@ function renderTicket(){
  </div><div class="stamp ${P.k.length>2?'sm':''}" aria-hidden="true">${esc(P.k)}</div></div>
  ${note?`<div class="note"><b>Reis en notities</b>${esc(note)}</div>`:''}
  <div class="pg">${PG.map(([k,v,f])=>{const adj=isAdj(cur,f);return `<div class="pgr"><span class="pgk">${k}${adj?'<i class="adj">aangepast</i>':''}</span><span>${esc(v||'—')}${adj?`<details class="orig"><summary>Oorspronkelijk voorstel</summary>${esc(DAYS[cur][f])}</details>`:''}</span></div>`}).join('')}</div>
+ ${TR[D.d]?`<div class="trb"><b>Vervoer</b>${TR[D.d].map(([k,v])=>`<div class="trr"><span class="trk">${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}<a href="#ovgids" class="trl">OV-gids</a></div>`:''}
  ${tipHtml(D.d)}
  ${P.stay?`<div class="stay"><b>Overnachting</b> ${P.url?`<a href="${esc(P.url)}" target="_blank" rel="noopener">${esc(P.stay)}</a>`:esc(P.stay)} <span>· ${esc(P.src||'')}</span></div>`:(loc==='flight'?'<div class="stay"><b>Overnachting</b> in het vliegtuig</div>':'')}
  <div class="prog" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="progt">${all.length?`${done} van ${all.length} ideeën voor vandaag gedaan`:'Geen ideeën voor deze dag'}</div>
