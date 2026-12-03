@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Japan & Korea reisapp v2.8</title>
+<title>Japan & Korea reisapp v2.9</title>
 <meta name="theme-color" content="#1d2b53">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -44,6 +44,9 @@ header.top{background:var(--ai);color:#fff;padding:14px 0 72px}
 .stamp{width:104px;height:104px;border-radius:50%;border:4px solid var(--shu);color:var(--shu);display:grid;place-items:center;text-align:center;transform:rotate(-8deg);font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:28px;line-height:1.05;padding:8px;position:relative;opacity:.92}
 .stamp::before{content:"";position:absolute;inset:5px;border-radius:50%;border:1.5px solid var(--shu);opacity:.55}
 .stamp.sm{font-size:22px}
+button.stamp{background:transparent;cursor:pointer;font-family:"Shippori Mincho B1",serif}
+.stw{display:grid;justify-items:center;gap:6px}.rom{font-size:13px;color:var(--shu);font-weight:500;white-space:nowrap}
+.saymsg{margin-top:10px;font-size:13px;color:var(--mute)}
 .note{margin:14px 0 2px;padding:12px 14px;background:var(--ai2);border-radius:12px;font-size:15px}
 .note b{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-bottom:2px}
 .pg{display:grid;gap:0;margin-top:12px;border-top:1px solid var(--line)}
@@ -113,7 +116,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.8</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
+<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.9</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
 <main class="wrap">
   <section class="ticket" id="ticket" aria-live="polite"></section>
   <nav class="strip" id="strip" aria-label="Dagen"></nav>
@@ -178,21 +181,21 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const CATS={t:'Tempels & cultuur',n:'Wandelen & natuur',e:'Eten',w:'Winkelen',p:'Praktisch'};
 const L={
-flight:{n:'Onderweg',s:'Vlucht',k:'旅'},
-tokyo:{n:'Tokyo',k:'東京',stay:'Shinjuku 5-room',src:'Booking',url:'https://www.booking.com/hotel/jp/shokatu.nl.html'},
-nakatsugawa:{n:'Nakatsugawa · Magome',s:'Magome',k:'馬籠',stay:'Nagataki',src:'Booking',url:'https://www.booking.com/hotel/jp/nagataki.nl.html'},
-kyoto:{n:'Kyoto',k:'京都',stay:'Samurai Suite 1',src:'Booking',url:'https://www.booking.com/hotel/jp/samurai-suite-1-kyoto.nl.html'},
-osaka:{n:'Osaka',k:'大阪',stay:'Woning (Airbnb)',src:'Airbnb',url:'https://www.airbnb.nl/rooms/1644907897795332015'},
-koyasan:{n:'Koyasan',k:'高野山',stay:'Shojoshin-in (tempel)',src:'Vereniging'},
-naoshima:{n:'Naoshima',k:'直島',stay:'One Rest Private House',src:'Booking',url:'https://www.booking.com/hotel/jp/one-rest.nl.html'},
-hiroshima:{n:'Hiroshima',k:'広島',stay:'Clio Matoba',src:'Booking',url:'https://www.booking.com/hotel/jp/fully-equipped-studio-getaway.nl.html'},
-miyajima:{n:'Miyajima',k:'宮島',stay:'Sakuraya',src:'Booking',url:'https://www.booking.com/hotel/jp/sakuraya.nl.html'},
-nagasaki:{n:'Nagasaki',k:'長崎',stay:'Candeo Hotels',src:'Booking',url:'https://www.booking.com/hotel/jp/candeo-hotels-nagasaki.nl.html'},
-beppu:{n:'Beppu',k:'別府',stay:'Kunisakisou',src:'Booking',url:'https://www.booking.com/hotel/jp/kunisakisou.nl.html'},
-fukuoka:{n:'Fukuoka',k:'福岡',stay:'Kamer in Fukuoka (Airbnb)',src:'Airbnb',url:'https://www.airbnb.com/l/ZnJafXkI'},
-busan:{n:'Busan',k:'부산',kr:1,stay:'Luna Sky Dome (루나스카이돔)',src:'Booking',url:'https://www.booking.com/hotel/kr/runaseukaidom.nl.html'},
-gyeongju:{n:'Gyeongju',k:'경주',kr:1,stay:'Hyuhyudang',src:'Booking',url:'https://www.booking.com/hotel/kr/hyuhyudang-hyuhyudang.nl.html'},
-seoul:{n:'Seoul',k:'서울',kr:1,stay:'Stay 42 Dongmyo',src:'Booking',url:'https://www.booking.com/hotel/kr/seutei42-dongmyo.nl.html'}};
+flight:{n:'Onderweg',r:'tabi',y:'たび',s:'Vlucht',k:'旅'},
+tokyo:{n:'Tokyo',r:'Tōkyō',y:'とうきょう',k:'東京',stay:'Shinjuku 5-room',src:'Booking',url:'https://www.booking.com/hotel/jp/shokatu.nl.html'},
+nakatsugawa:{n:'Nakatsugawa · Magome',r:'Magome',y:'まごめ',s:'Magome',k:'馬籠',stay:'Nagataki',src:'Booking',url:'https://www.booking.com/hotel/jp/nagataki.nl.html'},
+kyoto:{n:'Kyoto',r:'Kyōto',y:'きょうと',k:'京都',stay:'Samurai Suite 1',src:'Booking',url:'https://www.booking.com/hotel/jp/samurai-suite-1-kyoto.nl.html'},
+osaka:{n:'Osaka',r:'Ōsaka',y:'おおさか',k:'大阪',stay:'Woning (Airbnb)',src:'Airbnb',url:'https://www.airbnb.nl/rooms/1644907897795332015'},
+koyasan:{n:'Koyasan',r:'Kōyasan',y:'こうやさん',k:'高野山',stay:'Shojoshin-in (tempel)',src:'Vereniging'},
+naoshima:{n:'Naoshima',r:'Naoshima',y:'なおしま',k:'直島',stay:'One Rest Private House',src:'Booking',url:'https://www.booking.com/hotel/jp/one-rest.nl.html'},
+hiroshima:{n:'Hiroshima',r:'Hiroshima',y:'ひろしま',k:'広島',stay:'Clio Matoba',src:'Booking',url:'https://www.booking.com/hotel/jp/fully-equipped-studio-getaway.nl.html'},
+miyajima:{n:'Miyajima',r:'Miyajima',y:'みやじま',k:'宮島',stay:'Sakuraya',src:'Booking',url:'https://www.booking.com/hotel/jp/sakuraya.nl.html'},
+nagasaki:{n:'Nagasaki',r:'Nagasaki',y:'ながさき',k:'長崎',stay:'Candeo Hotels',src:'Booking',url:'https://www.booking.com/hotel/jp/candeo-hotels-nagasaki.nl.html'},
+beppu:{n:'Beppu',r:'Beppu',y:'べっぷ',k:'別府',stay:'Kunisakisou',src:'Booking',url:'https://www.booking.com/hotel/jp/kunisakisou.nl.html'},
+fukuoka:{n:'Fukuoka',r:'Fukuoka',y:'ふくおか',k:'福岡',stay:'Kamer in Fukuoka (Airbnb)',src:'Airbnb',url:'https://www.airbnb.com/l/ZnJafXkI'},
+busan:{n:'Busan',r:'Busan',y:'부산',k:'부산',kr:1,stay:'Luna Sky Dome (루나스카이돔)',src:'Booking',url:'https://www.booking.com/hotel/kr/runaseukaidom.nl.html'},
+gyeongju:{n:'Gyeongju',r:'Gyeongju',y:'경주',k:'경주',kr:1,stay:'Hyuhyudang',src:'Booking',url:'https://www.booking.com/hotel/kr/hyuhyudang-hyuhyudang.nl.html'},
+seoul:{n:'Seoul',r:'Seoul',y:'서울',k:'서울',kr:1,stay:'Stay 42 Dongmyo',src:'Booking',url:'https://www.booking.com/hotel/kr/seutei42-dongmyo.nl.html'}};
 /* [datum, plaats, reis/notitie, ochtend, middag, avond, extra plaatsen voor ideeën] */
 const D=[
 ['2027-03-25','flight','Vlucht Amsterdam → Tokyo.','Laatste dingen inpakken: paspoorten, Visit Japan Web-QR, Suica in Apple Wallet.','Naar Schiphol en vertrek.','Slapen in het vliegtuig, horloge alvast op Japanse tijd (+8 uur).'],
@@ -526,7 +529,8 @@ function renderTicket(){
  <div class="date">${dt.getDate()} ${MN[dt.getMonth()]}</div>
  <p class="place">${esc(P.n)}</p>
  <div class="meta"><span class="tag">Dag ${cur+1} van ${DAYS.length}</span><span class="tag">${group}</span>${before&&cur===0?`<span class="tag">nog ${days} dagen</span>`:''}</div>
- </div><div class="stamp ${P.k.length>2?'sm':''}" aria-hidden="true">${esc(P.k)}</div></div>
+ </div><div class="stw"><button class="stamp ${P.k.length>2?'sm':''}" id="say" aria-label="Spreek ${esc(P.n)} uit">${esc(P.k)}</button><div class="rom">▶ ${esc(P.r||P.n)}</div></div></div>
+ <div class="saymsg" id="saymsg" hidden></div>
  ${note?`<div class="note"><b>Reis en notities</b>${esc(note)}</div>`:''}
  <div class="pg">${PG.map(([k,v,f])=>{const adj=isAdj(cur,f);return `<div class="pgr"><span class="pgk">${k}${adj?'<i class="adj">aangepast</i>':''}</span><span>${esc(v||'—')}${adj?`<details class="orig"><summary>Oorspronkelijk voorstel</summary>${esc(DAYS[cur][f])}</details>`:''}</span></div>`}).join('')}</div>
  ${TR[D.d]?`<div class="trb"><b>Vervoer</b>${TR[D.d].map(([k,v])=>`<div class="trr"><span class="trk">${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}<a href="#ovgids" class="trl" data-go="gids">OV-gids</a></div>`:''}
@@ -538,6 +542,7 @@ function renderTicket(){
  ${S.canWrite?`<button class="btn ghost" id="edit">${editing?'Sluiten':'Dag aanpassen'}</button>`:''}</div>
  ${editing?editPanel(loc,note,PG):''}`;
  const t=document.getElementById('ticket');
+ t.querySelector('#say').onclick=()=>say(P);
  t.querySelector('#prev').onclick=()=>go(cur-1);t.querySelector('#next').onclick=()=>go(cur+1);
  t.querySelector('#goToday')?.addEventListener('click',()=>go(DAYS.findIndex(x=>x.d===today)));
  t.querySelector('#edit')?.addEventListener('click',()=>{editing=!editing;renderTicket()});
@@ -547,6 +552,11 @@ function tipHtml(d){const t=TIPS.tips&&TIPS.tips[d];const nd=DAYS[DAYS.findIndex
  if(t&&typeof t==='object'){h+=`<div class="tip"><b>${d===today?'Tip voor vandaag':'Tip van Claude'}${t.title?' · '+esc(t.title):''}</b>${esc(t.text||'')}${t.weather?`<div class="w">${esc(t.weather)}</div>`:''}</div>`}
  if(tm&&typeof tm==='object'){h+=`<div class="tip"><b>Tip voor morgen${tm.title?' · '+esc(tm.title):''}</b>${esc(tm.text||'')}${tm.weather?`<div class="w">${esc(tm.weather)}</div>`:''}</div>`}
  return h}
+function say(P){const msg=document.getElementById('saymsg');try{const ss=window.speechSynthesis;if(!ss){msg.hidden=false;msg.textContent='Uitspraak: '+(P.r||P.n)+'. Dit toestel kan niet voorlezen.';return}
+ const lang=P.kr?'ko-KR':'ja-JP';ss.cancel();const u=new SpeechSynthesisUtterance(P.y||P.k);u.lang=lang;u.rate=0.8;
+ const vs=ss.getVoices();const v=vs.find(x=>x.lang&&x.lang.replace('_','-').toLowerCase().startsWith(lang.slice(0,2)));if(v)u.voice=v;
+ if(vs.length&&!v){msg.hidden=false;msg.textContent='Geen '+(P.kr?'Koreaanse':'Japanse')+' stem gevonden. Op de iPhone: Instellingen → Toegankelijkheid → Gesproken materiaal → Stemmen → '+(P.kr?'Koreaans':'Japans')+'.'}else{msg.hidden=true}
+ ss.speak(u)}catch(e){msg.hidden=false;msg.textContent='Uitspraak: '+(P.r||P.n)}}
 function editPanel(loc,note,PG){
  return `<div class="panel"><label>Overnachting op ${esc(DAYS[cur].d)}<select id="selLoc">${Object.entries(L).map(([k,v])=>`<option value="${k}"${k===loc?' selected':''}>${esc(v.n)}</option>`).join('')}</select></label>
  <label>Reis en notities<textarea id="selNote" maxlength="400">${esc(note)}</textarea></label>${PG.map(([k,v],j)=>`<label>${k}<textarea id="selP${j}" maxlength="500">${esc(v)}</textarea></label>`).join('')}
