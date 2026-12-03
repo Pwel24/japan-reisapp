@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Japan & Korea reisapp v2.9</title>
+<title>Japan & Korea reisapp v2.10</title>
 <meta name="theme-color" content="#1d2b53">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -62,6 +62,8 @@ button.stamp{background:transparent;cursor:pointer;font-family:"Shippori Mincho 
 .trr{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:5px 0;font-size:14px}.trk{font-weight:700;font-size:13px;color:var(--ink)}
 .trl{display:inline-block;margin-top:4px;font-size:13px;color:var(--shu);font-weight:500;text-decoration:none}
 #ovgids h2{margin:0}.gh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:28px}.up{min-height:44px;font-size:14px}#ovgids details{border:1px solid var(--line);border-radius:12px;padding:0 14px;margin-top:8px;background:var(--card)}#ovgids summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center}#ovgids details>div{padding:0 0 12px;font-size:15px}#ovgids ul{margin:4px 0;padding-left:20px}#ovgids li{margin:4px 0}.small{font-size:13px;color:var(--mute)}
+@keyframes swl{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}@keyframes swr{from{transform:translateX(-40px);opacity:.4}to{transform:none;opacity:1}}
+.ticket.swl{animation:swl .22s ease-out}.ticket.swr{animation:swr .22s ease-out}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:15px}
 .btn.pri{background:var(--shu);border-color:var(--shu);color:#fff}
@@ -116,7 +118,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.9</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
+<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.10</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
 <main class="wrap">
   <section class="ticket" id="ticket" aria-live="polite"></section>
   <nav class="strip" id="strip" aria-label="Dagen"></nav>
@@ -174,7 +176,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
   <button class="btn ghost up" data-go="top" style="margin-top:12px">↑ Terug naar de dag</button>
 </section>
   <p class="autost" id="autost">Automatische tips: nog geen update ontvangen.</p>
-  <p class="hint">Het schema volgt Programma Japan vs 1.1; het ochtend-, middag- en avondprogramma is een voorstel. Met ‘Dag aanpassen’ verander je de plaats, notities en het programma. Je vinkjes, aanpassingen en eigen ideeën worden alleen op deze telefoon bewaard; anderen zien ze niet. De tips van Claude zijn voor iedereen hetzelfde en worden tijdens de reis elke avond om 21:00 Japanse tijd bijgewerkt; waar nodig past Claude dan ook het programma van de volgende dag aan (gemarkeerd met ‘aangepast’). Je eigen aanpassingen gaan altijd voor. Ideeën horen bij een plaats: wat je in Kyoto afvinkt, staat op alle Kyoto-dagen als gedaan.</p>
+  <p class="hint">Het schema volgt Programma Japan vs 1.1; het ochtend-, middag- en avondprogramma is een voorstel. Met ‘Dag aanpassen’ verander je de plaats, notities en het programma. Je vinkjes, aanpassingen en eigen ideeën worden alleen op deze telefoon bewaard; anderen zien ze niet. De tips van Claude zijn voor iedereen hetzelfde en worden tijdens de reis elke avond om 21:00 Japanse tijd bijgewerkt; waar nodig past Claude dan ook het programma van de volgende dag aan (gemarkeerd met ‘aangepast’). Je eigen aanpassingen gaan altijd voor. Veeg naar links of rechts om naar de volgende of vorige dag te gaan. Ideeën horen bij een plaats: wat je in Kyoto afvinkt, staat op alle Kyoto-dagen als gedaan.</p>
 </main>
 <script>
 {
@@ -677,6 +679,10 @@ addEventListener('hashchange',()=>{const m=location.hash.match(/^#d(\d{4})(\d{2}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();const D=DAYS[cur].d.replace(/-/g,'');try{history.replaceState(null,'','#d'+D)}catch(_){}
  if(a.dataset.go==='gids'){const g=document.getElementById('ovgids');const d=g.querySelector('details');if(d)d.open=true;g.scrollIntoView({behavior:'smooth',block:'start'})}
  else{scrollTo({top:0,behavior:'smooth'})}});
+{let sx=0,sy=0,st=0,ok=false;const m=document.querySelector('main');
+ m.addEventListener('touchstart',e=>{if(e.touches.length!==1){ok=false;return}const t=e.target;ok=!t.closest('.strip,input,textarea,select,.panel');sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now()},{passive:true});
+ m.addEventListener('touchend',e=>{if(!ok)return;ok=false;const c=e.changedTouches[0];const dx=c.clientX-sx,dy=c.clientY-sy;if(Date.now()-st>800||Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  const n=dx<0?cur+1:cur-1;if(n<0||n>=DAYS.length)return;go(n);const tk=document.getElementById('ticket');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){tk.classList.remove('swl','swr');void tk.offsetWidth;tk.classList.add(dx<0?'swl':'swr')}},{passive:true})}
 addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowLeft')go(cur-1);if(e.key==='ArrowRight')go(cur+1)});
 }
 </script>
