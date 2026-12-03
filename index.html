@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Japan & Korea reisapp v2.7</title>
+<title>Japan & Korea reisapp v2.8</title>
 <meta name="theme-color" content="#1d2b53">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -58,7 +58,7 @@ header.top{background:var(--ai);color:#fff;padding:14px 0 72px}
 .trb{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--ai2)}.trb>b{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-bottom:2px}
 .trr{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:5px 0;font-size:14px}.trk{font-weight:700;font-size:13px;color:var(--ink)}
 .trl{display:inline-block;margin-top:4px;font-size:13px;color:var(--shu);font-weight:500;text-decoration:none}
-#ovgids h2{margin-top:28px}#ovgids details{border:1px solid var(--line);border-radius:12px;padding:0 14px;margin-top:8px;background:var(--card)}#ovgids summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center}#ovgids details>div{padding:0 0 12px;font-size:15px}#ovgids ul{margin:4px 0;padding-left:20px}#ovgids li{margin:4px 0}.small{font-size:13px;color:var(--mute)}
+#ovgids h2{margin:0}.gh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:28px}.up{min-height:44px;font-size:14px}#ovgids details{border:1px solid var(--line);border-radius:12px;padding:0 14px;margin-top:8px;background:var(--card)}#ovgids summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center}#ovgids details>div{padding:0 0 12px;font-size:15px}#ovgids ul{margin:4px 0;padding-left:20px}#ovgids li{margin:4px 0}.small{font-size:13px;color:var(--mute)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:15px}
 .btn.pri{background:var(--shu);border-color:var(--shu);color:#fff}
@@ -113,7 +113,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.7</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
+<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.8</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
 <main class="wrap">
   <section class="ticket" id="ticket" aria-live="polite"></section>
   <nav class="strip" id="strip" aria-label="Dagen"></nav>
@@ -122,7 +122,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
   <section id="addbox"></section>
   <section id="overview"></section>
 <section id="ovgids">
-  <h2>OV-gids</h2>
+  <div class="gh"><h2>OV-gids</h2><button class="btn ghost up" data-go="top">↑ Terug naar de dag</button></div>
   <p class="small">Prijzen per persoon, gecontroleerd in december 2026. Check ze vlak voor vertrek nog eens; tarieven en regels veranderen regelmatig.</p>
   <details open><summary>In het kort: wat ik jullie aanraad</summary><div><ul>
    <li><b>Geen landelijke Japan Rail Pass.</b> De 21-dagenpas kost ¥100.000–105.000. Jullie losse JR-ritten tussen 2 en 23 april komen naar mijn schatting uit op ±¥70.000–80.000.</li>
@@ -168,6 +168,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
    <li>Shinkansen smartEX, Korail Talk, Naver Map.</li>
    <li>Visit Japan Web (QR-code voor aankomst).</li>
   </ul></div></details>
+  <button class="btn ghost up" data-go="top" style="margin-top:12px">↑ Terug naar de dag</button>
 </section>
   <p class="autost" id="autost">Automatische tips: nog geen update ontvangen.</p>
   <p class="hint">Het schema volgt Programma Japan vs 1.1; het ochtend-, middag- en avondprogramma is een voorstel. Met ‘Dag aanpassen’ verander je de plaats, notities en het programma. Je vinkjes, aanpassingen en eigen ideeën worden alleen op deze telefoon bewaard; anderen zien ze niet. De tips van Claude zijn voor iedereen hetzelfde en worden tijdens de reis elke avond om 21:00 Japanse tijd bijgewerkt; waar nodig past Claude dan ook het programma van de volgende dag aan (gemarkeerd met ‘aangepast’). Je eigen aanpassingen gaan altijd voor. Ideeën horen bij een plaats: wat je in Kyoto afvinkt, staat op alle Kyoto-dagen als gedaan.</p>
@@ -528,7 +529,7 @@ function renderTicket(){
  </div><div class="stamp ${P.k.length>2?'sm':''}" aria-hidden="true">${esc(P.k)}</div></div>
  ${note?`<div class="note"><b>Reis en notities</b>${esc(note)}</div>`:''}
  <div class="pg">${PG.map(([k,v,f])=>{const adj=isAdj(cur,f);return `<div class="pgr"><span class="pgk">${k}${adj?'<i class="adj">aangepast</i>':''}</span><span>${esc(v||'—')}${adj?`<details class="orig"><summary>Oorspronkelijk voorstel</summary>${esc(DAYS[cur][f])}</details>`:''}</span></div>`}).join('')}</div>
- ${TR[D.d]?`<div class="trb"><b>Vervoer</b>${TR[D.d].map(([k,v])=>`<div class="trr"><span class="trk">${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}<a href="#ovgids" class="trl">OV-gids</a></div>`:''}
+ ${TR[D.d]?`<div class="trb"><b>Vervoer</b>${TR[D.d].map(([k,v])=>`<div class="trr"><span class="trk">${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}<a href="#ovgids" class="trl" data-go="gids">OV-gids</a></div>`:''}
  ${tipHtml(D.d)}
  ${P.stay?`<div class="stay"><b>Overnachting</b> ${P.url?`<a href="${esc(P.url)}" target="_blank" rel="noopener">${esc(P.stay)}</a>`:esc(P.stay)} <span>· ${esc(P.src||'')}</span></div>`:(loc==='flight'?'<div class="stay"><b>Overnachting</b> in het vliegtuig</div>':'')}
  <div class="prog" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="progt">${all.length?`${done} van ${all.length} ideeën voor vandaag gedaan`:'Geen ideeën voor deze dag'}</div>
@@ -663,6 +664,9 @@ renderAll();loadTips();addEventListener('visibilitychange',()=>{if(!document.hid
 {let tries=0;const boot=()=>{if(window.claude&&typeof window.claude.use==='function')initDb();else if(++tries<4)setTimeout(boot,200);else{loadLocal();setSync('warn','alleen op dit toestel');renderAll()}};boot()}
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 addEventListener('hashchange',()=>{const m=location.hash.match(/^#d(\d{4})(\d{2})(\d{2})$/);if(m){const i=DAYS.findIndex(x=>x.d===m[1]+'-'+m[2]+'-'+m[3]);if(i>=0&&i!==cur){cur=i;renderAll()}}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();const D=DAYS[cur].d.replace(/-/g,'');try{history.replaceState(null,'','#d'+D)}catch(_){}
+ if(a.dataset.go==='gids'){const g=document.getElementById('ovgids');const d=g.querySelector('details');if(d)d.open=true;g.scrollIntoView({behavior:'smooth',block:'start'})}
+ else{scrollTo({top:0,behavior:'smooth'})}});
 addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowLeft')go(cur-1);if(e.key==='ArrowRight')go(cur+1)});
 }
 </script>
