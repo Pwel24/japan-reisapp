@@ -1,4 +1,4 @@
-// Japan & Korea reisapp — gedeelde wensenlijst (Cloudflare Pages Function)
+// Japan & Korea reisapp — gedeelde wensenlijst en gewicht per idee (Cloudflare Worker)
 // Benodigd in Cloudflare: KV-binding "WENSEN" en een geheime variabele "WENS_CODE".
 const KEY = 'wensen';
 const PARTS = ['', 'o', 'm', 'a'];
@@ -44,12 +44,43 @@ async function handlePost({ request, env }) {
   return json({ wensen: list });
 }
 
+// Gewicht per idee: { ideeId: { naam: 1|2|3 } }
+const SKEY = 'stemmen';
+async function loadS(env) {
+  const v = await env.WENSEN.get(SKEY);
+  try { const o = JSON.parse(v || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; }
+}
+async function stemGet({ env }) {
+  if (!env.WENSEN) return json({ error: 'opslag niet gekoppeld', stemmen: {} }, 503);
+  return json({ stemmen: await loadS(env) });
+}
+async function stemPost({ request, env }) {
+  if (!env.WENSEN || !env.WENS_CODE) return json({ error: 'opslag niet gekoppeld' }, 503);
+  let b; try { b = await request.json(); } catch { return json({ error: 'ongeldig verzoek' }, 400); }
+  if (!b || typeof b !== 'object') return json({ error: 'ongeldig verzoek' }, 400);
+  if (String(b.code || '') !== String(env.WENS_CODE)) return json({ error: 'code onjuist' }, 401);
+  const id = String(b.id || ''), naam = clean(b.naam, 30), v = Number(b.v);
+  if (!/^[a-z0-9-]{1,100}$/.test(id) || !naam || ![0, 1, 2, 3].includes(v)) return json({ error: 'ongeldige stem' }, 400);
+  const all = await loadS(env);
+  const cur = all[id] && typeof all[id] === 'object' ? all[id] : {};
+  if (v === 0) delete cur[naam]; else cur[naam] = v;
+  if (Object.keys(cur).length) all[id] = cur; else delete all[id];
+  if (Object.keys(all).length > 3000) return json({ error: 'te veel stemmen' }, 400);
+  await env.WENSEN.put(SKEY, JSON.stringify(all));
+  return json({ stemmen: all });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api/wensen') {
       if (request.method === 'GET') return handleGet({ env });
       if (request.method === 'POST') return handlePost({ request, env });
+      return json({ error: 'methode niet toegestaan' }, 405);
+    }
+    if (url.pathname === '/api/stemmen') {
+      if (request.method === 'GET') return stemGet({ env });
+      if (request.method === 'POST') return stemPost({ request, env });
       return json({ error: 'methode niet toegestaan' }, 405);
     }
     return env.ASSETS.fetch(request);
