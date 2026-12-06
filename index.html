@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Japan & Korea reisapp v3.6</title>
+<title>Japan & Korea reisapp v3.7</title>
 <meta name="theme-color" content="#1d2b53">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -164,7 +164,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v3.6</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
+<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v3.7</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
 <main class="wrap">
  <p class="kopie" id="kopie" hidden>Dit is een kopie binnen Claude. Avondtips en wensen werken alleen in de webapp: <a href="https://japan-reisapp.pwel24.workers.dev/" target="_blank" rel="noopener">japan-reisapp.pwel24.workers.dev</a></p>
  <div class="view" id="v-dag"><section class="ticket" id="ticket" aria-live="polite"></section></div>
@@ -657,7 +657,7 @@ function card(it,pre){
  const c=S.checks[it.id],nm=c?who(c.by):'';CARD[it.id]={it,pre};
  return `<article class="idea tap${c?' done':''}" data-open="${esc(it.id)}" tabindex="0" role="button" aria-haspopup="dialog"><button class="ck" data-id="${esc(it.id)}" aria-pressed="${!!c}" aria-label="${c?'Gedaan, klik om te herstellen':'Afvinken als gedaan'}: ${esc(it.t)}"${S.canWrite?'':' disabled'}>済</button>
  <div><h3><span class="cd c-${esc(it.c)}"></span>${esc(it.t)}</h3>
- <div class="sub">${c?`<span>Gedaan${nm?' door '+esc(nm):''}</span>`:''}${it.wens?`<span class="plan">Wens${it.by?' van '+esc(it.by):''}${(()=>{const st=WST[it.wid];return st&&st.status==='past-niet'?' · past niet':(!planList(it).length?' · nog niet ingepland':'')})()}</span>`:''}${(()=>{const l=planLine(it);return l?`<span class="plan">${esc(l)}</span>`:''})()}</div></div><span class="rt">${(()=>{const a=stemAvg(it.id),n=Math.round(a);return `<span class="${a?'':'leeg'}" aria-label="${a?'Gewicht '+a.toFixed(1).replace('.',',')+' van 3':'Nog geen gewicht'}">${'★'.repeat(n)}${'☆'.repeat(3-n)}</span>`})()}<span class="chev" aria-hidden="true">›</span></span></article>`}
+ <div class="sub">${c?`<span>Gedaan${nm?' door '+esc(nm):''}</span>`:''}${it.wens?`<span class="plan">Wens${it.by?' van '+esc(it.by):''}${(()=>{const st=WST[it.wid];return st&&st.status==='past-niet'?' · past niet':(!planList(it).length?' · nog niet ingepland':'')})()}</span>`:''}${(()=>{const l=planLine(it);return l?`<span class="plan">${esc(l)}</span>`:''})()}</div></div><span class="rt">${it.c==='p'?'':(()=>{const a=stemAvg(it.id),n=Math.round(a);return `<span class="${a?'':'leeg'}" aria-label="${a?'Gewicht '+a.toFixed(1).replace('.',',')+' van 3':'Nog geen gewicht'}">${'★'.repeat(n)}${'☆'.repeat(3-n)}</span>`})()}<span class="chev" aria-hidden="true">›</span></span></article>`}
 const hasMap=it=>it.q!==undefined||it.c!=='p';
 const infoUrl=it=>{const q=(it.q||it.t)+' '+L[it.loc].n;return L[it.loc].kr?'https://search.naver.com/search.naver?query='+encodeURIComponent(q):'https://www.google.com/search?q='+encodeURIComponent(q)};
 let SHEET=null,SHEETF=null;
@@ -667,14 +667,14 @@ const GW={3:'Moet echt',2:'Leuk',1:'Hoeft niet'};
 function renderSheet(){if(!SHEET)return;const e=CARD[SHEET];if(!e){closeSheet();return}const it=e.it,c=S.checks[it.id],nm=c?who(c.by):'';
  const pl=planList(it),ms=new Set(missedOf(it).map(x=>x.i));const me=lsGet('jk-naam'),code=lsGet('jk-code'),mine=(STEM[it.id]||{})[me]||0;
  const others=Object.entries(STEM[it.id]||{}).filter(([n,v])=>n!==me&&v>0);
- const gw=it.own?'':(me&&code?`<div class="gwrow" role="group" aria-label="Hoe graag?">${[3,2,1].map(v=>`<button class="gwb${mine===v?' on':''}" data-gw="${v}" aria-pressed="${mine===v}">${GW[v]}</button>`).join('')}</div>`
+ const gw=it.own||it.c==='p'?'':(me&&code?`<div class="gwrow" role="group" aria-label="Hoe graag?">${[3,2,1].map(v=>`<button class="gwb${mine===v?' on':''}" data-gw="${v}" aria-pressed="${mine===v}">${GW[v]}</button>`).join('')}</div>`
   :`<form class="gwlog" id="gwlog"><input name="naam" placeholder="Je naam" maxlength="30" value="${esc(me)}" required><input name="code" placeholder="Code" required autocomplete="off"><button class="btn" type="submit">Ok</button></form>`)
   +(others.length?`<p class="gwo">${others.map(([n,v])=>esc(n)+': '+esc(GW[v]||'')).join(' · ')}</p>`:'')+(STEMMSG?`<p class="gwo">${esc(STEMMSG)}</p>`:'');
  document.getElementById('shbody').innerHTML=`<p class="shcat"><span class="cd c-${esc(it.c)}"></span>${esc(CATN[it.c]||'')}${it.wens&&it.by?' van '+esc(it.by):''} · ${esc(L[it.loc].n)}</p>
  <h2 id="shtitle">${esc(it.t)}</h2>${it.x?`<p class="shtext">${esc(it.x)}</p>`:''}
  <p class="shlinks">${hasMap(it)?`<a href="${mapUrl(it)}" target="_blank" rel="noopener">Kaart</a>`:''}<a href="${infoUrl(it)}" target="_blank" rel="noopener">Meer info</a>${it.wens&&WAPI==='ok'?`<button class="lnk" id="shdel">${WCONF===it.wid?'Echt verwijderen?':'Verwijderen'}</button>`:''}</p>
  <h4>Ingepland</h4>${pl.length?`<ul class="shwhen">${pl.map(x=>`<li${x.i===cur?' class="nu"':''}>${esc(planText(it,x,ms))}</li>`).join('')}</ul>`:`<p class="shnone">${esc(it.wens?wStat(WEN.find(w=>w.id===it.wid)||{}):'Nog niet ingepland.')}</p>`}
- ${it.own?'':`<h4>Hoe graag?</h4>${gw}`}
+ ${it.own||it.c==='p'?'':`<h4>Hoe graag?</h4>${gw}`}
  ${c?`<p class="shdone">Gedaan${nm?' door '+esc(nm):''}${c.at?' op '+esc(fmtAt(c.at)):''}</p>`:''}`;
  const d=document.getElementById('shdel');if(d)d.onclick=()=>{if(WCONF!==it.wid){WCONF=it.wid;renderSheet();return}WCONF='';closeSheet();wensPost({action:'delete',id:it.wid})};
  document.querySelectorAll('#shbody [data-gw]').forEach(b=>b.onclick=()=>{const v=+b.dataset.gw;stemPost(it.id,mine===v?0:v)});
@@ -686,7 +686,7 @@ async function loadStemmen(){try{const r=await fetch('/api/stemmen',{cache:'no-s
 async function stemPost(id,v){const naam=lsGet('jk-naam');const old=JSON.stringify(STEM);const o=STEM[id]=Object.assign({},STEM[id]);if(v)o[naam]=v;else delete o[naam];STEMMSG='';renderSheet();renderIdeas();
  try{const r=await fetch('/api/stemmen',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:lsGet('jk-code'),id,naam,v})});const j=await r.json().catch(()=>({}));
   if(r.status===401){lsSet('jk-code','');STEM=JSON.parse(old);STEMMSG='De code klopt niet. Vul hem opnieuw in.'}else if(r.ok&&j.stemmen){STEM=j.stemmen;lsSet('jk-stemmen',JSON.stringify(STEM))}else{STEM=JSON.parse(old);STEMMSG='Niet opgeslagen'+(j&&j.error?': '+j.error:'')+'.'}}
- catch(e){STEM=JSON.parse(old);STEMMSG='Geen verbinding; niet opgeslagen.'}renderSheet();renderIdeas()}
+ catch(e){STEM=JSON.parse(old);STEMMSG='Geen verbinding; niet opgeslagen.'}renderSheet();renderIdeas();renderPraktisch()}
 document.addEventListener('click',e=>{if(e.target.id==='shbg'||e.target.id==='shx'){closeSheet();return}const a=e.target.closest('[data-open]');if(!a||e.target.closest('.ck,a,button,.delx'))return;openSheet(a.dataset.open)});
 document.addEventListener('keydown',e=>{if(SHEET&&e.key==='Escape'){closeSheet();return}const a=e.target.closest&&e.target.closest('[data-open]');if(a&&(e.key==='Enter'||e.key===' ')&&e.target===a){e.preventDefault();openSheet(a.dataset.open)}});
 const KSTOP=new Set('tempel tempels heiligdom museum markt park tuin tuinen bij avond vroeg naar alleen buiten onderweg dagtocht alternatief opening zonsopkomst eigen reis shinjuku seoul kyoto tokyo osaka naoshima door'.split(' '));
