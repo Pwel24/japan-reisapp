@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Japan & Korea reisapp v2.13</title>
+<title>Japan & Korea reisapp v2.14</title>
 <meta name="theme-color" content="#1d2b53">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -88,6 +88,15 @@ button.stamp{background:transparent;cursor:pointer;font-family:"Shippori Mincho 
 .c-t{background:var(--shu)}.c-n{background:#2f9e62}.c-e{background:#e0962b}.c-w{background:#7a5bc2}.c-p{background:#6b7489}
 h2{font-size:18px;margin:22px 0 8px}
 .plan{flex-basis:100%;color:var(--ink);font-weight:500}
+.wens{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:10px 12px;border:1px dashed var(--shu);border-radius:12px;margin-bottom:8px;background:var(--card)}
+.ws{font-size:13px;color:var(--mute);margin-top:2px}.wdel{border:0;background:none;font-size:22px;line-height:1;color:var(--mute);min-width:44px;min-height:44px;cursor:pointer}
+.wmsg{font-size:14px;color:var(--shu);font-weight:500}
+.cities{display:grid;gap:8px}.city{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px}
+.city summary{cursor:pointer;min-height:52px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:8px 0}
+.cn{font-weight:700}.cr{grid-column:1;font-size:13px;color:var(--mute)}.cv{grid-row:1/3;grid-column:2;font-size:13px;color:var(--mute);text-align:right}
+.cb{padding:4px 0 14px}.tl{list-style:none;padding:0;margin:0;display:grid;gap:4px;font-size:14px}.tl li{display:flex;gap:8px;align-items:baseline}.tl li.dn{color:var(--mute)}
+.wform{display:grid;gap:8px;margin:8px 0 4px}.wform label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.wform input,.wform select{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grp{font-size:13px;font-weight:700;color:var(--shu);margin:16px 0 6px;letter-spacing:.01em}
 .list{display:grid;gap:10px}
 .idea{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 10px;position:relative}
@@ -121,7 +130,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.13</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
+<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.14</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
 <main class="wrap">
   <section class="ticket" id="ticket" aria-live="polite"></section>
   <section id="ideas"></section>
@@ -177,7 +186,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
   <button class="btn ghost up" data-go="top" style="margin-top:12px">↑ Terug naar de dag</button>
 </section>
   <p class="autost" id="autost">Automatische tips: nog geen update ontvangen.</p>
-  <p class="hint">Het schema volgt Programma Japan vs 1.1; het ochtend-, middag- en avondprogramma is een voorstel. Met ‘Dag aanpassen’ verander je de plaats, notities en het programma. Je vinkjes, aanpassingen en eigen ideeën worden alleen op deze telefoon bewaard; anderen zien ze niet. De tips van Claude zijn voor iedereen hetzelfde en worden tijdens de reis elke avond om 21:00 Japanse tijd bijgewerkt; waar nodig past Claude dan ook het programma van de volgende dag aan (gemarkeerd met ‘aangepast’). Je eigen aanpassingen gaan altijd voor. Veeg naar links of rechts om naar de volgende of vorige dag te gaan, of tik op de datum om een dag te kiezen. Ideeën horen bij een plaats: wat je in Kyoto afvinkt, staat op alle Kyoto-dagen als gedaan.</p>
+  <p class="hint">Het schema volgt Programma Japan vs 1.1; het ochtend-, middag- en avondprogramma is een voorstel. Met ‘Dag aanpassen’ verander je de plaats, notities en het programma. Je vinkjes, aanpassingen en eigen ideeën worden alleen op deze telefoon bewaard; anderen zien ze niet. De tips van Claude zijn voor iedereen hetzelfde en worden tijdens de reis elke avond om 21:00 Japanse tijd bijgewerkt; waar nodig past Claude dan ook het programma van de volgende dag aan (gemarkeerd met ‘aangepast’). Je eigen aanpassingen gaan altijd voor. Veeg naar links of rechts om naar de volgende of vorige dag te gaan, of tik op de datum om een dag te kiezen. Onder ‘Per stad’ zie je per stad alle tips en kun je eigen wensen toevoegen; die zijn gedeeld en Claude past ze in waar dat kan. Ideeën horen bij een plaats: wat je in Kyoto afvinkt, staat op alle Kyoto-dagen als gedaan.</p>
 </main>
 <script>
 {
@@ -608,6 +617,7 @@ function renderIdeas(){
  const locs=dayLocs(cur),loc=locs[0],all=locs.flatMap(ideasFor).filter(x=>filt==='all'||x.c===filt);
  const open=all.filter(x=>!S.checks[x.id]),done=all.filter(x=>S.checks[x.id]);
  document.getElementById('ideas').innerHTML=`<h2>${loc==='flight'?'Ideeën':'Ideeën in '+locs.map(l=>esc(L[l].n)).join(' en ')}</h2>
+ ${(()=>{const ws=WEN.filter(w=>locs.includes(w.loc));return ws.length?`<h3 class="grp">Jullie wensen</h3>${ws.map(w=>wensCard(w,false)).join('')}`:''})()}
  ${groupHtml(open)||`<p class="empty">${all.length?'Alles in deze categorie is gedaan.':(loc==='flight'?'Vandaag alleen reizen. Goede vlucht!':'Nog geen ideeën in deze categorie.')}</p>`}
  ${done.length?`<details class="done-box"${done.length<4?' open':''}><summary>Gedaan (${done.length})</summary><div class="list">${done.map(card).join('')}</div></details>`:''}`;
  document.querySelectorAll('#ideas .ck').forEach(b=>b.onclick=()=>toggle(b.dataset.id));
@@ -624,12 +634,44 @@ function renderAdd(){
  el.querySelector('#aCancel')?.addEventListener('click',()=>{adding=false;renderAdd()});
  el.querySelector('#addf')?.addEventListener('submit',e=>{e.preventDefault();addExtra(el.querySelector('#aT').value.trim(),el.querySelector('#aC').value,el.querySelector('#aX').value.trim())});
 }
-function renderOverview(){
- const seen=[];DAYS.forEach((_,i)=>{const l=dayLoc(i);if(!seen.includes(l)&&ideasFor(l).length)seen.push(l)});
- document.getElementById('overview').innerHTML=`<h2>Overzicht per plaats</h2><div class="ov">${seen.map(l=>{const a=ideasFor(l),d=a.filter(x=>S.checks[x.id]).length,p=a.length?d/a.length*100:0;
- return `<div class="ovr"><button data-l="${l}">${esc(L[l].n)}</button><span class="b"><i style="width:${p}%"></i></span><span class="v">${d}/${a.length}</span></div>`}).join('')}</div>`;
- document.querySelectorAll('#overview [data-l]').forEach(b=>b.onclick=()=>{const i=DAYS.findIndex((_,j)=>dayLoc(j)===b.dataset.l);if(i>=0){go(i);scrollTo({top:0,behavior:'smooth'})}});
+let WEN=[],WST={},WAPI='laden';const WOPEN=new Set();let wmsg='';
+const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function dlabD(d){const i=DAYS.findIndex(x=>x.d===d);return i>=0?dlab(i):d}
+function wStat(w){const st=WST[w.id];if(st&&st.status==='gepland'&&st.date)return 'Ingepland: '+dlabD(st.date)+(st.part&&PL[st.part]?', '+PL[st.part]:'');if(st&&st.status==='past-niet')return 'Past niet'+(st.reden?': '+st.reden:'');
+ return 'Nog niet ingepland'+(w.day?' · voorkeur '+dlabD(w.day)+(w.part&&PL[w.part]?', '+PL[w.part]:''):(w.part&&PL[w.part]?' · voorkeur '+PL[w.part]:''))}
+function wensCard(w,del){return `<div class="wens"><div><b>${esc(w.t)}</b><div class="ws">${esc(wStat(w))}${w.by?' · '+esc(w.by):''}</div></div>${del&&WAPI==='ok'?`<button class="wdel" data-wdel="${esc(w.id)}" aria-label="Wens verwijderen">×</button>`:''}</div>`}
+function locsInTrip(){const seen=[];DAYS.forEach((_,i)=>{const l=dayLoc(i);if(l!=='flight'&&!seen.includes(l))seen.push(l)});return seen}
+function renderOverview(){const el=document.getElementById('overview');if(el.contains(document.activeElement)&&document.activeElement.matches('input,select,textarea'))return;
+ const code=lsGet('jk-code'),naam=lsGet('jk-naam');
+ const status=WAPI==='ok'?'':WAPI==='laden'?'Wensen laden…':WAPI==='uit'?'Wensen toevoegen kan nog niet: de opslag bij Cloudflare is nog niet gekoppeld.':'Wensen zijn nu niet bereikbaar (geen verbinding?). Je ziet de laatst bekende stand.';
+ el.innerHTML=`<h2>Per stad</h2>${status?`<p class="small">${esc(status)}</p>`:''}${wmsg?`<p class="wmsg">${esc(wmsg)}</p>`:''}<div class="cities">${locsInTrip().map(l=>{
+  const idx=DAYS.map((_,i)=>i).filter(i=>dayLoc(i)===l),a=ideasFor(l),dn=a.filter(x=>S.checks[x.id]).length,ws=WEN.filter(w=>w.loc===l);
+  const rng=idx.length?(idx.length>1?dlab(idx[0])+' – '+dlab(idx[idx.length-1]):dlab(idx[0])):'';
+  const opts=idx.map(i=>`<option value="${DAYS[i].d}">${dlab(i)}</option>`).join('');
+  return `<details class="city" data-city="${l}"${WOPEN.has(l)?' open':''}><summary><span class="cn">${esc(L[l].n)}</span><span class="cr">${esc(rng)}</span><span class="cv">${dn}/${a.length}${ws.length?' · '+ws.length+(ws.length===1?' wens':' wensen'):''}</span></summary><div class="cb">
+   <button class="btn ghost" data-l="${l}">Naar deze dagen</button>
+   <h3 class="grp">Jullie wensen</h3>${ws.map(w=>wensCard(w,true)).join('')||'<p class="small">Nog geen wensen.</p>'}
+   ${WAPI==='ok'?`<form class="wform" data-loc="${l}">${code?'':`<label>Code (eenmalig)<input name="code" autocomplete="off" required></label><label>Je naam<input name="naam" value="${esc(naam)}" maxlength="30"></label>`}
+    <label>Nieuwe wens<input name="t" maxlength="200" required placeholder="Bijv. sake-proeverij in Fushimi"></label>
+    <div class="row2"><label>Dag<select name="day"><option value="">Geen voorkeur</option>${opts}</select></label><label>Dagdeel<select name="part"><option value="">Geen voorkeur</option><option value="o">Ochtend</option><option value="m">Middag</option><option value="a">Avond</option></select></label></div>
+    <button class="btn pri" type="submit">Wens toevoegen</button></form>`:''}
+   <h3 class="grp">Tips (${a.length})</h3><ul class="tl">${a.map(x=>`<li class="${S.checks[x.id]?'dn':''}"><span class="cd c-${esc(x.c)}"></span>${esc(x.t)}${S.checks[x.id]?' ✓':''}</li>`).join('')}</ul>
+  </div></details>`}).join('')}</div>`;
+ el.querySelectorAll('details.city').forEach(d=>d.addEventListener('toggle',()=>{d.open?WOPEN.add(d.dataset.city):WOPEN.delete(d.dataset.city)}));
+ el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const i=DAYS.findIndex((_,j)=>dayLoc(j)===b.dataset.l);if(i>=0){go(i);scrollTo({top:0,behavior:'smooth'})}});
+ el.querySelectorAll('[data-wdel]').forEach(b=>b.onclick=()=>wensPost({action:'delete',id:b.dataset.wdel}));
+ el.querySelectorAll('form.wform').forEach(f=>f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f);if(fd.get('code')){lsSet('jk-code',String(fd.get('code')).trim());lsSet('jk-naam',String(fd.get('naam')||'').trim())}
+  wensPost({action:'add',wens:{loc:f.dataset.loc,t:String(fd.get('t')||'').trim(),day:fd.get('day')||'',part:fd.get('part')||'',by:lsGet('jk-naam')}})});
 }
+async function wensPost(body){wmsg='';try{const r=await fetch('/api/wensen',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...body,code:lsGet('jk-code')})});const j=await r.json().catch(()=>({}));
+ if(r.status===401){lsSet('jk-code','');wmsg='De code klopt niet. Vul hem opnieuw in.'}else if(r.ok&&Array.isArray(j.wensen)){WEN=j.wensen;lsSet('jk-wensen',JSON.stringify(WEN));wmsg=body.action==='add'?'Wens toegevoegd. Claude past hem in waar dat kan.':'Wens verwijderd.'}else{wmsg=(j&&j.error)?'Niet gelukt: '+j.error:'Niet gelukt, probeer het later opnieuw.'}}
+ catch(e){wmsg='Geen verbinding; probeer het later opnieuw.'}
+ const a=document.activeElement;if(a&&a.blur)a.blur();renderOverview();renderIdeas()}
+async function loadWensen(){try{const r=await fetch('/api/wensen',{cache:'no-store'});const j=await r.json().catch(()=>null);
+  if(r.ok&&j&&Array.isArray(j.wensen)){WEN=j.wensen;WAPI='ok';lsSet('jk-wensen',JSON.stringify(WEN))}else if(r.status===503){WAPI='uit'}else throw 0}
+ catch(e){WAPI='offline';try{const c=JSON.parse(lsGet('jk-wensen')||'[]');if(Array.isArray(c))WEN=c}catch(_){}}
+ try{const r=await fetch('wens-status.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&typeof j==='object')WST=j}}catch(e){}
+ renderOverview();renderIdeas()}
 function renderAuto(){const el=document.getElementById('autost');if(!el)return;if(TIPS.updated){const u=new Date(TIPS.updated);const ok=!isNaN(u);el.textContent='Automatische tips: laatst bijgewerkt '+(ok?u.toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):String(TIPS.updated))+(TIPS.note?' · '+String(TIPS.note).slice(0,200):'')}}
 function renderAll(){renderAuto();renderTicket();renderIdeas();renderAdd();renderOverview()}
 function renderLive(){if(!editing)renderTicket();renderIdeas();if(!adding)renderAdd();renderOverview()}
@@ -672,7 +714,7 @@ async function initDb(){
  db.collection('extra').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data()||{};if(L[v.loc]&&CATS[v.c])o[d.id]={id:d.id,loc:v.loc,c:v.c,t:okStr(v.t).slice(0,80),x:okStr(v.x).slice(0,300),by:okStr(v.by),at:+v.at||0,own:true}});S.extra=o;done(s.metadata);renderLive()},err);
 }
 async function loadTips(){try{const r=await fetch('tips.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&typeof j==='object'){TIPS=j;if(!TIPS.tips||typeof TIPS.tips!=='object')TIPS.tips={};renderAll()}}}catch(e){}}
-renderAll();loadTips();addEventListener('visibilitychange',()=>{if(!document.hidden)loadTips()});
+renderAll();loadTips();loadWensen();addEventListener('visibilitychange',()=>{if(!document.hidden){loadTips();loadWensen()}});
 {let tries=0;const boot=()=>{if(window.claude&&typeof window.claude.use==='function')initDb();else if(++tries<4)setTimeout(boot,200);else{loadLocal();setSync('warn','alleen op dit toestel');renderAll()}};boot()}
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 addEventListener('hashchange',()=>{const m=location.hash.match(/^#d(\d{4})(\d{2})(\d{2})$/);if(m){const i=DAYS.findIndex(x=>x.d===m[1]+'-'+m[2]+'-'+m[3]);if(i>=0&&i!==cur){cur=i;renderAll()}}});
