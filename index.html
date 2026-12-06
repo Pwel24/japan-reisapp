@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Japan & Korea reisapp v3.0</title>
+<title>Japan & Korea reisapp v3.1</title>
 <meta name="theme-color" content="#1d2b53">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -146,7 +146,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v3.0</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
+<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v3.1</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
 <main class="wrap">
  <div class="view" id="v-dag"><section class="ticket" id="ticket" aria-live="polite"></section></div>
  <div class="view" id="v-ideeen" hidden><section id="ideas"></section><section id="addbox"></section></div>
@@ -252,7 +252,7 @@ const D=[
 ['2027-04-10','osaka','Vrije dag met Pim en Coen. Zaterdag: USJ is dan erg druk.','USJ (kaarten vooraf; Super Nintendo World met tijdslot of Express Pass). Of rustiger: wandelen naar de Minoo-waterval.','USJ, of de Nakanoshima-musea en het Cupnoodles Museum.','Afscheidsdiner met z’n vieren, bijvoorbeeld yakiniku. Reserveer vooraf.'],
 ['2027-04-11','osaka','Pim en Coen vertrekken vanaf KIX. Koffers voor Naoshima vandaag versturen.','Samen ontbijten, uitzwaaien bij de Nankai Rapi:t (Namba, ±40 min naar KIX), of met ze meerijden.','Rustige middag: Sumiyoshi Taisha ligt aan dezelfde Nankai-lijn. Of Shitenno-ji. Koffers via takkyubin naar Naoshima, dagpak voor Koyasan.','Rustige avond in de buurt van de woning.'],
 ['2027-04-12','koyasan','Osaka → Koyasan: Nankai vanaf Namba, kabelbaan en bus (±2 u). Maandag.','Vertrek vanuit Namba; tas afgeven bij Shojoshin-in (bij de Ichinohashi-brug, het begin van Okunoin).','Danjo Garan met de rode Konpon Daito, Kongobu-ji met de grote rotstuin. Goma-dofu proeven.','Vroeg shojin-diner in de tempel, daarna bij schemer het lantaarnpad door Okunoin naar het mausoleum.'],
-['2027-04-13','naoshima','Koyasan → Naoshima, ±5 uur: Namba → Shin-Osaka → Okayama → Uno → ferry.','Ochtenddienst in de tempel (rond 6:00), soms met goma-vuurritueel. Na het ontbijt nog Okunoin in ochtendlicht.','Rond 10:00 vertrekken: Nankai naar Namba, metro naar Shin-Osaka, Shinkansen naar Okayama, JR naar Uno, ferry naar Miyanoura (±20 min).','Rode pompoen bij de haven en het kunstbadhuis I♥湯. Diner gereserveerd, want het eiland sluit vroeg.'],
+['2027-04-13','naoshima','Koyasan → Naoshima, ±5 uur: Namba → Shin-Osaka → Okayama → Uno → ferry.','Ochtenddienst in de tempel (rond 6:00), soms met goma-vuurritueel. Na het ontbijt nog Okunoin in ochtendlicht.','Rond 10:00 vertrekken: Nankai naar Namba, metro naar Shin-Osaka, Shinkansen naar Okayama, JR naar Uno, ferry naar Miyanoura (±20 min).','Rode pompoen bij de haven en het kunstbadhuis I♥湯. Diner gereserveerd, want het eiland sluit vroeg.','koyasan'],
 ['2027-04-14','naoshima','Kunstdag Naoshima. Woensdag: alles open (dicht op maandag).','Chichu Art Museum met tijdslot (vooraf boeken!), lopend door naar het Lee Ufan Museum.','Benesse House Museum en de gele pompoen. Daarna Honmura: Art House Project, Ando Museum en het Naoshima New Museum of Art (laatste toegang 16:00).','Zonsondergang aan zee bij de gele pompoen; diner.'],
 ['2027-04-15','naoshima','Dagtocht Teshima (dicht op dinsdag; donderdag open), of tweede dag Naoshima.','Ferry naar Ieura op Teshima (check de vaartijden, er zijn er weinig). E-bike huren bij de haven.','Teshima Art Museum met tijdslot, lunch op het eiland, Les Archives du Coeur aan het strand.','Ferry terug, rustige avond op Naoshima.'],
 ['2027-04-16','hiroshima','Naoshima → Hiroshima, ±2,5 u: ferry naar Uno, JR naar Okayama, Shinkansen (±35 min).','Laatste ochtend op het eiland, ferry naar Uno.','Overstap in Okayama: bagage in een kluisje en 1,5 uur Korakuen-tuin met zicht op het zwarte kasteel. Daarna Shinkansen naar Hiroshima.','Check-in Clio Matoba, okonomiyaki in Okonomi-mura en een wandeling over Hondori.'],
@@ -637,7 +637,8 @@ function ideaKeys(t){if(AL_EXCL[String(t).toLowerCase()])return AL_EXCL[String(t
  return extra.concat(p.split(/[:,]| en | of /).flatMap(x=>x.trim().split(/\s+/)).map(w=>w.replace(/[^\p{L}\p{N}-]/gu,'')).filter(w=>w.length>=4&&/^\p{Lu}/u.test(w)&&!KSTOP.has(w.toLowerCase())).map(w=>w.toLowerCase()))}
 function partOf(it,i){const ks=ideaKeys(it.t);if(!ks.length)return null;const T={o:dayVal(i,'o').toLowerCase(),m:dayVal(i,'m').toLowerCase(),a:dayVal(i,'a').toLowerCase()};
  const sc={};for(const p of ['o','m','a'])sc[p]=ks.filter(k=>T[p].includes(k)).length;const best=Math.max(sc.o,sc.m,sc.a);if(!best)return null;if(/→/.test(it.t)&&best<ks.length)return null;
- const cand=['o','m','a'].filter(p=>sc[p]===best);if(cand.length>1){const tl=it.t.toLowerCase();if(/avond|nacht|schemer/.test(tl)&&cand.includes('a'))return 'a';if(/vroeg|zonsopkomst|opening|ochtend/.test(tl)&&cand.includes('o'))return 'o'}return cand[0]}
+ const tl=it.t.toLowerCase();if(/avond|nacht|schemer/.test(tl))return sc.a?'a':null;if(/vroeg|zonsopkomst|opening|ochtend/.test(tl))return sc.o?'o':null;
+ const cand=['o','m','a'].filter(p=>sc[p]===best);return cand[0]}
 function renderIdeas(){
  const locs=dayLocs(cur),loc=locs[0],all=locs.flatMap(ideasFor).filter(x=>filt==='all'||x.c===filt);
  const open=all.filter(x=>!S.checks[x.id]),done=all.filter(x=>S.checks[x.id]);
