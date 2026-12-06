@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Japan & Korea reisapp v3.4</title>
+<title>Japan & Korea reisapp v3.5</title>
 <meta name="theme-color" content="#1d2b53">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -122,7 +122,7 @@ h2{font-size:18px;margin:22px 0 8px}
 .idea h3{margin:0;font-size:16px;line-height:1.3;display:flex;gap:8px;align-items:baseline}
 .idea h3 .cd{position:relative;top:-1px}
 .idea p{margin:4px 0 0;font-size:15px;color:var(--ink)}
-.idea.tap{grid-template-columns:44px minmax(0,1fr) 14px;cursor:pointer;align-items:center}.idea.tap:active{background:var(--line)}.idea .chev{color:var(--mute);font-size:22px;line-height:1}
+.idea.tap{grid-template-columns:44px minmax(0,1fr) auto;cursor:pointer;align-items:center}.idea.tap:active{background:var(--line)}.idea .chev{color:var(--mute);font-size:22px;line-height:1}
 .idea.tap .sub:empty{display:none}
 body.sheet-open{overflow:hidden}
 .sheet{position:fixed;inset:0;z-index:50}.shbg{position:absolute;inset:0;background:rgba(0,0,0,.45)}
@@ -135,7 +135,7 @@ body.sheet-open{overflow:hidden}
 .shlinks{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 4px;font-size:15px}.shlinks a,.lnk{color:var(--shu);font-weight:600;text-decoration:none;min-height:36px;display:inline-flex;align-items:center;background:none;border:0;padding:0;font-size:15px;cursor:pointer}
 .gwrow{display:flex;gap:6px}.gwb{flex:1;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14px}.gwb.on{background:var(--shu);border-color:var(--shu);color:#fff}
 .gwo{font-size:13px;color:var(--mute);margin:6px 0 0}.gwlog{display:flex;gap:6px}.gwlog input{flex:1;min-width:0;min-height:40px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink)}
-.idea .gw{color:var(--shu);letter-spacing:1px}
+.idea .rt{display:flex;align-items:center;gap:6px;color:var(--shu);font-size:15px;letter-spacing:1px;white-space:nowrap}.idea .rt .leeg{color:var(--line)}
 .shpanel h4{margin:12px 0 4px;font-size:14px;color:var(--mute);font-weight:600}
 .shwhen{margin:0;padding-left:18px;font-size:15px}.shwhen li.nu{font-weight:600}.shnone,.shdone{font-size:15px;margin:0}.shdone{margin-top:10px;color:var(--shu)}
 .shbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.shbtns a.btn:not(.pri){color:var(--ink)}.shbtns .btn{flex:1 1 140px;text-align:center;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
@@ -164,7 +164,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v3.4</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
+<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v3.5</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
 <main class="wrap">
  <p class="kopie" id="kopie" hidden>Dit is een kopie binnen Claude. Avondtips en wensen werken alleen in de webapp: <a href="https://japan-reisapp.pwel24.workers.dev/" target="_blank" rel="noopener">japan-reisapp.pwel24.workers.dev</a></p>
  <div class="view" id="v-dag"><section class="ticket" id="ticket" aria-live="polite"></section></div>
@@ -656,7 +656,7 @@ function card(it,pre){
  const c=S.checks[it.id],nm=c?who(c.by):'';CARD[it.id]={it,pre};
  return `<article class="idea tap${c?' done':''}" data-open="${esc(it.id)}" tabindex="0" role="button" aria-haspopup="dialog"><button class="ck" data-id="${esc(it.id)}" aria-pressed="${!!c}" aria-label="${c?'Gedaan, klik om te herstellen':'Afvinken als gedaan'}: ${esc(it.t)}"${S.canWrite?'':' disabled'}>済</button>
  <div><h3><span class="cd c-${esc(it.c)}"></span>${esc(it.t)}</h3>
- <div class="sub">${c?`<span>Gedaan${nm?' door '+esc(nm):''}</span>`:''}${it.own?`<span class="plan">Eigen idee${it.by?' van '+esc(it.by):''}</span>`:''}${(()=>{const l=planLine(it);return l?`<span class="plan">${esc(l)}</span>`:''})()}${(()=>{const a=stemAvg(it.id);return a?`<span class="gw" title="Gewicht ${a.toFixed(1).replace('.',',')}">${'★'.repeat(Math.round(a))}${'☆'.repeat(3-Math.round(a))}</span>`:''})()}</div></div><span class="chev" aria-hidden="true">›</span></article>`}
+ <div class="sub">${c?`<span>Gedaan${nm?' door '+esc(nm):''}</span>`:''}${it.own?`<span class="plan">Eigen idee${it.by?' van '+esc(it.by):''}</span>`:''}${(()=>{const l=planLine(it);return l?`<span class="plan">${esc(l)}</span>`:''})()}</div></div><span class="rt">${it.own?'':(()=>{const a=stemAvg(it.id),n=Math.round(a);return `<span class="${a?'':'leeg'}" aria-label="${a?'Gewicht '+a.toFixed(1).replace('.',',')+' van 3':'Nog geen gewicht'}">${'★'.repeat(n)}${'☆'.repeat(3-n)}</span>`})()}<span class="chev" aria-hidden="true">›</span></span></article>`}
 const hasMap=it=>it.q!==undefined||it.c!=='p';
 const infoUrl=it=>{const q=(it.q||it.t)+' '+L[it.loc].n;return L[it.loc].kr?'https://search.naver.com/search.naver?query='+encodeURIComponent(q):'https://www.google.com/search?q='+encodeURIComponent(q)};
 let SHEET=null,SHEETF=null;
