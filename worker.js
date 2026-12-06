@@ -13,12 +13,12 @@ async function load(env) {
   try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a : []; } catch { return []; }
 }
 
-export async function onRequestGet({ env }) {
+async function handleGet({ env }) {
   if (!env.WENSEN) return json({ error: 'opslag niet gekoppeld', wensen: [] }, 503);
   return json({ wensen: await load(env) });
 }
 
-export async function onRequestPost({ request, env }) {
+async function handlePost({ request, env }) {
   if (!env.WENSEN || !env.WENS_CODE) return json({ error: 'opslag niet gekoppeld' }, 503);
   let body;
   try { body = await request.json(); } catch { return json({ error: 'ongeldig verzoek' }, 400); }
@@ -43,3 +43,15 @@ export async function onRequestPost({ request, env }) {
   await env.WENSEN.put(KEY, JSON.stringify(list));
   return json({ wensen: list });
 }
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === '/api/wensen') {
+      if (request.method === 'GET') return handleGet({ env });
+      if (request.method === 'POST') return handlePost({ request, env });
+      return json({ error: 'methode niet toegestaan' }, 405);
+    }
+    return env.ASSETS.fetch(request);
+  }
+};
