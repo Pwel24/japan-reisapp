@@ -2,8 +2,8 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Japan & Korea reisapp v2.15</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Japan & Korea reisapp v3.0</title>
 <meta name="theme-color" content="#1d2b53">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -67,6 +67,21 @@ button.stamp{background:transparent;cursor:pointer;font-family:"Shippori Mincho 
 #ovgids h2{margin:0}.gh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:28px}.up{min-height:44px;font-size:14px}#ovgids details{border:1px solid var(--line);border-radius:12px;padding:0 14px;margin-top:8px;background:var(--card)}#ovgids summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center}#ovgids details>div{padding:0 0 12px;font-size:15px}#ovgids ul{margin:4px 0;padding-left:20px}#ovgids li{margin:4px 0}.small{font-size:13px;color:var(--mute)}
 @keyframes swl{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}@keyframes swr{from{transform:translateX(-40px);opacity:.4}to{transform:none;opacity:1}}
 .ticket.swl{animation:swl .22s ease-out}.ticket.swr{animation:swr .22s ease-out}
+.row1{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:baseline;border-top:1px solid var(--line);padding:10px 0;font-size:14px;margin:0}
+details.row1{display:block}details.row1>summary{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:baseline;cursor:pointer;list-style:none;min-height:24px}
+details.row1>summary::-webkit-details-marker{display:none}details.row1>summary::after{content:'›';color:var(--shu);font-weight:700;transition:transform .15s}details.row1[open]>summary::after{transform:rotate(90deg)}
+.rk{font-weight:700;font-size:13px}.rv{color:var(--mute)}.rv a{color:var(--shu);text-decoration:none;font-weight:500}.rb{padding-top:6px}
+.row1.st{border-bottom:1px solid var(--line);margin-bottom:4px}
+details.meer{margin-top:16px}details.meer>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--shu);font-size:14px}
+.ideas-sw,#ideas.swl{animation:swl .22s ease-out}#ideas.swr{animation:swr .22s ease-out}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-left)) calc(4px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right));box-shadow:0 -4px 16px -10px rgba(16,24,48,.3)}
+.tabbar button{border:0;background:none;min-height:56px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;color:var(--mute);font-weight:500;cursor:pointer}
+.tabbar .ti{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:20px;line-height:1}
+.tabbar button.on{color:var(--shu)}
+.view[hidden]{display:none}
+body:not([data-tab=dag]) header.top{padding-bottom:14px}
+#sync{display:none}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:15px}
 .btn.pri{background:var(--shu);border-color:var(--shu);color:#fff}
@@ -131,14 +146,14 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.15</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
+<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v3.0</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
 <main class="wrap">
-  <section class="ticket" id="ticket" aria-live="polite"></section>
-  <section id="ideas"></section>
-  <section id="addbox"></section>
-  <section id="overview"></section>
+ <div class="view" id="v-dag"><section class="ticket" id="ticket" aria-live="polite"></section></div>
+ <div class="view" id="v-ideeen" hidden><section id="ideas"></section><section id="addbox"></section></div>
+ <div class="view" id="v-steden" hidden><section id="overview"></section></div>
+ <div class="view" id="v-info" hidden><section id="praktisch"></section>
 <section id="ovgids">
-  <div class="gh"><h2>OV-gids</h2><button class="btn ghost up" data-go="top">↑ Terug naar de dag</button></div>
+  <div class="gh"><h2>OV-gids</h2></div>
   <p class="small">Prijzen per persoon, gecontroleerd in december 2026. Check ze vlak voor vertrek nog eens; tarieven en regels veranderen regelmatig.</p>
   <details open><summary>In het kort: wat ik jullie aanraad</summary><div><ul>
    <li><b>Geen landelijke Japan Rail Pass.</b> De 21-dagenpas kost ¥100.000–105.000. Jullie losse JR-ritten tussen 2 en 23 april komen naar mijn schatting uit op ±¥70.000–80.000.</li>
@@ -184,11 +199,18 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
    <li>Shinkansen smartEX, Korail Talk, Naver Map.</li>
    <li>Visit Japan Web (QR-code voor aankomst).</li>
   </ul></div></details>
-  <button class="btn ghost up" data-go="top" style="margin-top:12px">↑ Terug naar de dag</button>
+  
 </section>
   <p class="autost" id="autost">Automatische tips: nog geen update ontvangen.</p>
-  <p class="hint">Het schema volgt Programma Japan vs 1.1; het ochtend-, middag- en avondprogramma is een voorstel. Met ‘Dag aanpassen’ verander je de plaats, notities en het programma. Je vinkjes, aanpassingen en eigen ideeën worden alleen op deze telefoon bewaard; anderen zien ze niet. De tips van Claude zijn voor iedereen hetzelfde en worden tijdens de reis elke avond om 21:00 Japanse tijd bijgewerkt; waar nodig past Claude dan ook het programma van de volgende dag aan (gemarkeerd met ‘aangepast’). Je eigen aanpassingen gaan altijd voor. Veeg naar links of rechts om naar de volgende of vorige dag te gaan, of tik op de datum om een dag te kiezen. Onder ‘Per stad’ zie je per stad alle tips en kun je eigen wensen toevoegen; die zijn gedeeld en Claude past ze in waar dat kan. Ideeën horen bij een plaats: wat je in Kyoto afvinkt, staat op alle Kyoto-dagen als gedaan.</p>
+  <p class="hint">Veeg op de tabbladen Dag en Ideeën naar links of rechts voor de volgende of vorige dag, of tik op de datum om een dag te kiezen. Met ‘Dag aanpassen’ verander je de plaats, notities en het programma. Je vinkjes en eigen ideeën worden alleen op deze telefoon bewaard; de wensen onder Steden en de tips van Claude zijn gedeeld. Tijdens de reis werkt Claude elke avond om 21:00 Japanse tijd de tips bij en past waar nodig het programma aan (gemarkeerd met ‘aangepast’); je eigen aanpassingen gaan altijd voor. Ideeën horen bij een plaats: wat je in Kyoto afvinkt, staat op alle Kyoto-dagen als gedaan.</p>
+ </div>
 </main>
+<nav class="tabbar" aria-label="Onderdelen">
+ <button data-tab="dag" class="on"><span class="ti">日</span>Dag</button>
+ <button data-tab="ideeen"><span class="ti">◎</span>Ideeën</button>
+ <button data-tab="steden"><span class="ti">街</span>Steden</button>
+ <button data-tab="info"><span class="ti">i</span>Info</button>
+</nav>
 <script>
 {
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -546,10 +568,9 @@ function renderTicket(){
  <div class="saymsg" id="saymsg" hidden></div>
  ${note?`<div class="note"><b>Reis en notities</b>${esc(note)}</div>`:''}
  <div class="pg">${PG.map(([k,v,f])=>{const adj=isAdj(cur,f);return `<div class="pgr"><span class="pgk">${k}${adj?'<i class="adj">aangepast</i>':''}</span><span>${esc(v||'—')}${adj?`<details class="orig"><summary>Oorspronkelijk voorstel</summary>${esc(DAYS[cur][f])}</details>`:''}</span></div>`}).join('')}</div>
- ${TR[D.d]?`<div class="trb"><b>Vervoer</b>${TR[D.d].map(([k,v])=>`<div class="trr"><span class="trk">${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}<a href="#ovgids" class="trl" data-go="gids">OV-gids</a></div>`:''}
  ${tipHtml(D.d)}
- ${P.stay?`<div class="stay"><b>Overnachting</b> ${P.url?`<a href="${esc(P.url)}" target="_blank" rel="noopener">${esc(P.stay)}</a>`:esc(P.stay)} <span>· ${esc(P.src||'')}</span></div>`:(loc==='flight'?'<div class="stay"><b>Overnachting</b> in het vliegtuig</div>':'')}
- <div class="prog" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="progt">${all.length?`${done} van ${all.length} ideeën voor vandaag gedaan`:'Geen ideeën voor deze dag'}</div>
+ ${TR[D.d]?`<details class="row1"><summary><span class="rk">Vervoer</span><span class="rv">${esc((TR[D.d][0][1]||'').slice(0,70))}${(TR[D.d][0][1]||'').length>70?'…':''}</span></summary><div class="rb">${TR[D.d].map(([k,v])=>`<div class="trr"><span class="trk">${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}<a href="#ovgids" class="trl" data-go="gids">Naar de OV-gids</a></div></details>`:''}
+ ${P.stay?`<div class="row1 st"><span class="rk">Overnachting</span><span class="rv">${P.url?`<a href="${esc(P.url)}" target="_blank" rel="noopener">${esc(P.stay)} ›</a>`:esc(P.stay)}</span></div>`:(loc==='flight'?'<div class="row1 st"><span class="rk">Overnachting</span><span class="rv">in het vliegtuig</span></div>':'')}
  <div class="acts">${DAYS.some(x=>x.d===today)&&D.d!==today?'<button class="btn pri" id="goToday">Naar vandaag</button>':''}
  ${S.canWrite?`<button class="btn ghost" id="edit">${editing?'Sluiten':'Dag aanpassen'}</button>`:''}</div>
  ${editing?editPanel(loc,note,PG):''}`;
@@ -597,15 +618,18 @@ function infoLine(it){if(it.own)return '';const ms=missedOf(it);const msI=new Se
  if(fixed.length)h+=(h?' · ':'')+'Ook gepland: '+fixed.slice(0,2).map(x=>dlab(x.i)+', '+PL[x.p]).join('; ');
  if(alt.length&&!fixed.length)h+=(h?' · ':'')+'Alternatief op '+alt.slice(0,2).map(x=>dlab(x.i)+', '+PL[x.p]).join('; ');
  return h}
-function groupHtml(list){if(!list.length)return '';const G={g:[],o:[],m:[],a:[],v:[],e:[],x:[],p:[]};
+function groupHtml(list,locs){const ws=WEN.filter(w=>(locs||[]).includes(w.loc));if(!list.length&&!ws.length)return '';const G={g:[],o:[],m:[],a:[],v:[],e:[],x:[],p:[]};
  for(const it of list){const p=partOf(it,cur);if(p){G[p].push(it);continue}if(missedOf(it).length){G.g.push(it);continue}if(planInfo(it).some(x=>x.i===cur&&x.p==='n')){G.v.push(it);continue}if(it.c==='p'&&!it.own){G.p.push(it);continue}const pi=planInfo(it).filter(x=>x.i!==cur);(pi.length?G.e:G.x).push(it)}
- const lab={g:'Nog open van eerdere dagen',o:'Ochtend',m:'Middag',a:'Avond',v:'Alternatief voor vandaag',e:'Op een andere dag in het programma',x:'Extra ideeën, niet ingepland',p:'Praktische tips'};const parts=['g','o','m','a','v','e','x','p'].filter(k=>G[k].length);
- return parts.map(k=>`<h3 class="grp">${lab[k]}</h3><div class="list">${G[k].map(card).join('')}</div>`).join('')}
-function card(it){
+ const prog=[...G.o.map(i=>[i,'o']),...G.m.map(i=>[i,'m']),...G.a.map(i=>[i,'a'])];const meer=[...G.v,...G.e,...G.x];let h='';
+ if(prog.length)h+=`<h3 class="grp">Op het programma vandaag</h3><div class="list">${prog.map(([i,p])=>card(i,'Vandaag · '+PL[p])).join('')}</div>`;
+ if(ws.length||G.g.length)h+=`<h3 class="grp">Wensen en nog open</h3>${ws.map(w=>wensCard(w,false)).join('')}<div class="list">${G.g.map(i=>card(i)).join('')}</div>`;
+ if(meer.length)h+=`<details class="meer"><summary>Meer ideeën (${meer.length})</summary><div class="list">${meer.map(i=>card(i)).join('')}</div></details>`;
+ return h}
+function card(it,pre){
  const c=S.checks[it.id],nm=c?who(c.by):'';
  return `<article class="idea${c?' done':''}"><button class="ck" data-id="${esc(it.id)}" aria-pressed="${!!c}" aria-label="${c?'Gedaan, klik om te herstellen':'Afvinken als gedaan'}: ${esc(it.t)}"${S.canWrite?'':' disabled'}>済</button>
  <div><h3><span class="cd c-${esc(it.c)}"></span>${esc(it.t)}</h3>${it.x?`<p>${esc(it.x)}</p>`:''}
- <div class="sub">${c?`<span>Gedaan${nm?' door '+esc(nm):''}${c.at?' op '+fmtAt(c.at):''}</span>`:''}${(()=>{const l=infoLine(it);return l?`<span class="plan">${esc(l)}</span>`:''})()}<span>${esc(CATS[it.c]||'')}</span>${it.q!==undefined||it.c!=='p'?`<a href="${mapUrl(it)}" target="_blank" rel="noopener">Kaart</a>`:''}${it.own&&S.canWrite?`<button class="delx" data-del="${esc(it.id)}">verwijderen</button>`:''}</div></div></article>`}
+ <div class="sub">${c?`<span>Gedaan${nm?' door '+esc(nm):''}${c.at?' op '+fmtAt(c.at):''}</span>`:''}${(()=>{const l=[pre,infoLine(it)].filter(Boolean).join(' · ');return l?`<span class="plan">${esc(l)}</span>`:''})()}<span>${esc(CATS[it.c]||'')}</span>${it.q!==undefined||it.c!=='p'?`<a href="${mapUrl(it)}" target="_blank" rel="noopener">Kaart</a>`:''}${it.own&&S.canWrite?`<button class="delx" data-del="${esc(it.id)}">verwijderen</button>`:''}</div></div></article>`}
 const KSTOP=new Set('tempel tempels heiligdom museum markt park tuin tuinen bij avond vroeg naar alleen buiten onderweg dagtocht alternatief opening zonsopkomst eigen reis shinjuku seoul kyoto tokyo osaka naoshima door'.split(' '));
 const AL_EXCL={'wandeling magome → tsumago':['nakasendo'],'kurama → kibune':['kurama']};
 function ideaKeys(t){if(AL_EXCL[String(t).toLowerCase()])return AL_EXCL[String(t).toLowerCase()];let p=String(t).replace(/\(.*?\)/g,'');const ci=p.indexOf(':');if(ci>0){const rest=p.slice(ci+1);if(/\p{Lu}/u.test(rest))p=rest}
@@ -617,10 +641,9 @@ function partOf(it,i){const ks=ideaKeys(it.t);if(!ks.length)return null;const T=
 function renderIdeas(){
  const locs=dayLocs(cur),loc=locs[0],all=locs.flatMap(ideasFor).filter(x=>filt==='all'||x.c===filt);
  const open=all.filter(x=>!S.checks[x.id]),done=all.filter(x=>S.checks[x.id]);
- document.getElementById('ideas').innerHTML=`<h2>${loc==='flight'?'Ideeën':'Ideeën in '+locs.map(l=>esc(L[l].n)).join(' en ')}</h2>
- ${(()=>{const ws=WEN.filter(w=>locs.includes(w.loc));return ws.length?`<h3 class="grp">Jullie wensen</h3>${ws.map(w=>wensCard(w,false)).join('')}`:''})()}
- ${groupHtml(open)||`<p class="empty">${all.length?'Alles in deze categorie is gedaan.':(loc==='flight'?'Vandaag alleen reizen. Goede vlucht!':'Nog geen ideeën in deze categorie.')}</p>`}
- ${done.length?`<details class="done-box"${done.length<4?' open':''}><summary>Gedaan (${done.length})</summary><div class="list">${done.map(card).join('')}</div></details>`:''}`;
+ document.getElementById('ideas').innerHTML=`<h2>${loc==='flight'?'Ideeën':'Ideeën · '+locs.map(l=>esc(L[l].n)).join(' en ')}</h2><p class="small">${dlab(cur)} · veeg voor een andere dag</p>
+ ${groupHtml(open,locs)||`<p class="empty">${all.length?'Alles in deze categorie is gedaan.':(loc==='flight'?'Vandaag alleen reizen. Goede vlucht!':'Nog geen ideeën in deze categorie.')}</p>`}
+ ${done.length?`<details class="done-box"${done.length<4?' open':''}><summary>Gedaan (${done.length})</summary><div class="list">${done.map(i=>card(i)).join('')}</div></details>`:''}`;
  document.querySelectorAll('#ideas .ck').forEach(b=>b.onclick=()=>toggle(b.dataset.id));
  document.querySelectorAll('#ideas [data-del]').forEach(b=>b.onclick=()=>delExtra(b.dataset.del));
 }
@@ -659,7 +682,7 @@ function renderOverview(){const el=document.getElementById('overview');if(el.con
    <h3 class="grp">Tips (${a.length})</h3><ul class="tl">${a.map(x=>`<li class="${S.checks[x.id]?'dn':''}"><span class="cd c-${esc(x.c)}"></span>${esc(x.t)}${S.checks[x.id]?' ✓':''}</li>`).join('')}</ul>
   </div></details>`}).join('')}</div>`;
  el.querySelectorAll('details.city').forEach(d=>d.addEventListener('toggle',()=>{d.open?WOPEN.add(d.dataset.city):WOPEN.delete(d.dataset.city)}));
- el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const i=DAYS.findIndex((_,j)=>dayLoc(j)===b.dataset.l);if(i>=0){go(i);scrollTo({top:0,behavior:'smooth'})}});
+ el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const i=DAYS.findIndex((_,j)=>dayLoc(j)===b.dataset.l);if(i>=0){go(i);setTab('dag')}});
  el.querySelectorAll('[data-wdel]').forEach(b=>b.onclick=()=>{WCONF=b.dataset.wdel;wmsg='';renderOverview()});
  el.querySelectorAll('[data-wyes]').forEach(b=>b.onclick=()=>{const id=b.dataset.wyes;WCONF='';wensPost({action:'delete',id})});
  el.querySelectorAll('[data-wno]').forEach(b=>b.onclick=()=>{WCONF='';renderOverview()});
@@ -676,8 +699,13 @@ async function loadWensen(){try{const r=await fetch('/api/wensen',{cache:'no-sto
  try{const r=await fetch('wens-status.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&typeof j==='object')WST=j}}catch(e){}
  renderOverview();renderIdeas()}
 function renderAuto(){const el=document.getElementById('autost');if(!el)return;if(TIPS.updated){const u=new Date(TIPS.updated);const ok=!isNaN(u);el.textContent='Automatische tips: laatst bijgewerkt '+(ok?u.toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):String(TIPS.updated))+(TIPS.note?' · '+String(TIPS.note).slice(0,200):'')}}
-function renderAll(){renderAuto();renderTicket();renderIdeas();renderAdd();renderOverview()}
-function renderLive(){if(!editing)renderTicket();renderIdeas();if(!adding)renderAdd();renderOverview()}
+function renderPraktisch(){const el=document.getElementById('praktisch');const locs=dayLocs(cur).filter(l=>l!=='flight');const ps=locs.flatMap(ideasFor).filter(x=>x.c==='p');
+ el.innerHTML=ps.length?`<h2>Praktisch · ${locs.map(l=>esc(L[l].n)).join(' en ')}</h2><p class="small">${dlab(cur)}</p><div class="list">${ps.map(i=>card(i)).join('')}</div>`:'';
+ el.querySelectorAll('.ck').forEach(b=>b.onclick=()=>toggle(b.dataset.id))}
+let TAB=(()=>{const t=lsGet('jk-tab');return ['dag','ideeen','steden','info'].includes(t)?t:'dag'})();
+function setTab(t,keep){TAB=t;document.body.dataset.tab=t;lsSet('jk-tab',t);document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+t);document.querySelectorAll('.tabbar button').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});if(!keep)scrollTo({top:0})}
+function renderAll(){renderAuto();renderTicket();renderIdeas();renderAdd();renderOverview();renderPraktisch()}
+function renderLive(){if(!editing)renderTicket();renderIdeas();if(!adding)renderAdd();renderOverview();renderPraktisch()}
 function go(i){if(i<0||i>=DAYS.length)return;cur=i;editing=false;adding=false;const D=DAYS[i].d.replace(/-/g,'');try{history.replaceState(null,'','#d'+D)}catch(e){location.hash='d'+D}renderAll()}
 function setSync(kind,txt){const s=document.getElementById('sync');s.innerHTML=`<span class="dot ${kind}"></span><span></span>`;s.lastChild.textContent=txt}
 
@@ -722,12 +750,13 @@ renderAll();loadTips();loadWensen();addEventListener('visibilitychange',()=>{if(
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 addEventListener('hashchange',()=>{const m=location.hash.match(/^#d(\d{4})(\d{2})(\d{2})$/);if(m){const i=DAYS.findIndex(x=>x.d===m[1]+'-'+m[2]+'-'+m[3]);if(i>=0&&i!==cur){cur=i;renderAll()}}});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();const D=DAYS[cur].d.replace(/-/g,'');try{history.replaceState(null,'','#d'+D)}catch(_){}
- if(a.dataset.go==='gids'){const g=document.getElementById('ovgids');const d=g.querySelector('details');if(d)d.open=true;g.scrollIntoView({behavior:'smooth',block:'start'})}
+ if(a.dataset.go==='gids'){setTab('info',true);const g=document.getElementById('ovgids');const d=g.querySelector('details');if(d)d.open=true;g.scrollIntoView({behavior:'smooth',block:'start'})}
  else{scrollTo({top:0,behavior:'smooth'})}});
 {let sx=0,sy=0,st=0,ok=false;const m=document.querySelector('main');
  m.addEventListener('touchstart',e=>{if(e.touches.length!==1){ok=false;return}const t=e.target;ok=!t.closest('.strip,input,textarea,select,.panel');sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now()},{passive:true});
- m.addEventListener('touchend',e=>{if(!ok)return;ok=false;const c=e.changedTouches[0];const dx=c.clientX-sx,dy=c.clientY-sy;if(Date.now()-st>800||Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
-  const n=dx<0?cur+1:cur-1;if(n<0||n>=DAYS.length)return;go(n);const tk=document.getElementById('ticket');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){tk.classList.remove('swl','swr');void tk.offsetWidth;tk.classList.add(dx<0?'swl':'swr')}},{passive:true})}
+ m.addEventListener('touchend',e=>{if(!ok)return;ok=false;if(TAB!=='dag'&&TAB!=='ideeen')return;const c=e.changedTouches[0];const dx=c.clientX-sx,dy=c.clientY-sy;if(Date.now()-st>800||Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  const n=dx<0?cur+1:cur-1;if(n<0||n>=DAYS.length)return;go(n);const tk=document.getElementById('ticket');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){tk.classList.remove('swl','swr');void tk.offsetWidth;tk.classList.add(dx<0?'swl':'swr');const iv=document.getElementById('ideas');iv.classList.remove('swl','swr');void iv.offsetWidth;iv.classList.add(dx<0?'swl':'swr')}},{passive:true})}
+document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));setTab(TAB,true);
 addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowLeft')go(cur-1);if(e.key==='ArrowRight')go(cur+1)});
 }
 </script>
