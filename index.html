@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Japan & Korea reisapp v3.3</title>
+<title>Japan & Korea reisapp v3.4</title>
 <meta name="theme-color" content="#1d2b53">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -164,7 +164,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v3.3</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
+<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v3.4</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
 <main class="wrap">
  <p class="kopie" id="kopie" hidden>Dit is een kopie binnen Claude. Avondtips en wensen werken alleen in de webapp: <a href="https://japan-reisapp.pwel24.workers.dev/" target="_blank" rel="noopener">japan-reisapp.pwel24.workers.dev</a></p>
  <div class="view" id="v-dag"><section class="ticket" id="ticket" aria-live="polite"></section></div>
@@ -646,17 +646,17 @@ function planLine(it){const pl=planList(it);if(!pl.length)return '';const ms=new
 function stemAvg(id){const o=STEM[id];if(!o)return 0;const v=Object.values(o).filter(n=>n>0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}
 function groupHtml(list,locs){const ws=WEN.filter(w=>(locs||[]).includes(w.loc));if(!list.length&&!ws.length)return '';
  const pl=[],np=[];for(const it of list){if(it.c==='p'&&!it.own)continue;const p=planList(it);if(p.length)pl.push([it,p[0].i*10+PO.indexOf(p[0].p)]);else np.push(it)}
- pl.sort((a,b)=>a[1]-b[1]);np.sort((a,b)=>stemAvg(b.id)-stemAvg(a.id)||a.t.localeCompare(b.t,'nl'));let h='';
+ pl.sort((a,b)=>a[1]-b[1]);np.sort((a,b)=>(b.own?1:0)-(a.own?1:0)||stemAvg(b.id)-stemAvg(a.id)||a.t.localeCompare(b.t,'nl'));let h='';
  if(pl.length)h+=`<h3 class="grp">Ingepland (${pl.length})</h3><div class="list">${pl.map(([i])=>card(i)).join('')}</div>`;
  if(ws.length)h+=`<h3 class="grp">Wensen</h3>${ws.map(w=>wensCard(w,false)).join('')}`;
- if(np.length)h+=`<h3 class="grp">Niet ingepland (${np.length})</h3><p class="small">Op volgorde van gewicht. Claude kiest hier eerst uit bij het bijplannen.</p><div class="list">${np.map(i=>card(i)).join('')}</div>`;
+ if(np.length)h+=`<h3 class="grp">Niet ingepland (${np.length})</h3><p class="small">Eigen ideeën bovenaan, daarna op volgorde van gewicht.</p><div class="list">${np.map(i=>card(i)).join('')}</div>`;
  return h}
 const CARD={};
 function card(it,pre){
  const c=S.checks[it.id],nm=c?who(c.by):'';CARD[it.id]={it,pre};
  return `<article class="idea tap${c?' done':''}" data-open="${esc(it.id)}" tabindex="0" role="button" aria-haspopup="dialog"><button class="ck" data-id="${esc(it.id)}" aria-pressed="${!!c}" aria-label="${c?'Gedaan, klik om te herstellen':'Afvinken als gedaan'}: ${esc(it.t)}"${S.canWrite?'':' disabled'}>済</button>
  <div><h3><span class="cd c-${esc(it.c)}"></span>${esc(it.t)}</h3>
- <div class="sub">${c?`<span>Gedaan${nm?' door '+esc(nm):''}</span>`:''}${(()=>{const l=planLine(it);return l?`<span class="plan">${esc(l)}</span>`:''})()}${(()=>{const a=stemAvg(it.id);return a?`<span class="gw" title="Gewicht ${a.toFixed(1).replace('.',',')}">${'★'.repeat(Math.round(a))}${'☆'.repeat(3-Math.round(a))}</span>`:''})()}</div></div><span class="chev" aria-hidden="true">›</span></article>`}
+ <div class="sub">${c?`<span>Gedaan${nm?' door '+esc(nm):''}</span>`:''}${it.own?`<span class="plan">Eigen idee${it.by?' van '+esc(it.by):''}</span>`:''}${(()=>{const l=planLine(it);return l?`<span class="plan">${esc(l)}</span>`:''})()}${(()=>{const a=stemAvg(it.id);return a?`<span class="gw" title="Gewicht ${a.toFixed(1).replace('.',',')}">${'★'.repeat(Math.round(a))}${'☆'.repeat(3-Math.round(a))}</span>`:''})()}</div></div><span class="chev" aria-hidden="true">›</span></article>`}
 const hasMap=it=>it.q!==undefined||it.c!=='p';
 const infoUrl=it=>{const q=(it.q||it.t)+' '+L[it.loc].n;return L[it.loc].kr?'https://search.naver.com/search.naver?query='+encodeURIComponent(q):'https://www.google.com/search?q='+encodeURIComponent(q)};
 let SHEET=null,SHEETF=null;
