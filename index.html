@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Japan & Korea reisapp v3.5</title>
+<title>Japan & Korea reisapp v3.6</title>
 <meta name="theme-color" content="#1d2b53">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -100,7 +100,7 @@ body:not([data-tab=dag]) header.top{padding-bottom:14px}
 .f{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px;display:inline-flex;align-items:center;gap:7px}
 .f.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .cd{width:9px;height:9px;border-radius:50%;flex:none}
-.c-t{background:var(--shu)}.c-n{background:#2f9e62}.c-e{background:#e0962b}.c-w{background:#7a5bc2}.c-p{background:#6b7489}
+.c-t{background:var(--shu)}.c-n{background:#2f9e62}.c-e{background:#e0962b}.c-w{background:#7a5bc2}.c-p{background:#6b7489}.c-wens{background:#fff;border:2px solid var(--shu);box-sizing:border-box}
 h2{font-size:18px;margin:22px 0 8px}
 .plan{flex-basis:100%;color:var(--ink);font-weight:500}
 .wens{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:10px 12px;border:1px dashed var(--shu);border-radius:12px;margin-bottom:8px;background:var(--card)}
@@ -164,7 +164,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v3.5</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
+<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v3.6</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
 <main class="wrap">
  <p class="kopie" id="kopie" hidden>Dit is een kopie binnen Claude. Avondtips en wensen werken alleen in de webapp: <a href="https://japan-reisapp.pwel24.workers.dev/" target="_blank" rel="noopener">japan-reisapp.pwel24.workers.dev</a></p>
  <div class="view" id="v-dag"><section class="ticket" id="ticket" aria-live="polite"></section></div>
@@ -235,7 +235,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
 
 {
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const CATS={t:'Tempels & cultuur',n:'Wandelen & natuur',e:'Eten',w:'Winkelen',p:'Praktisch'};
+const CATS={t:'Tempels & cultuur',n:'Wandelen & natuur',e:'Eten',w:'Winkelen',p:'Praktisch'};const CATN={...CATS,wens:'Wens'};
 const L={
 flight:{n:'Onderweg',r:'tabi',y:'たび',s:'Vlucht',k:'旅'},
 tokyo:{n:'Tokyo',r:'Tōkyō',y:'とうきょう',k:'東京',stay:'Shinjuku 5-room',src:'Booking',url:'https://www.booking.com/hotel/jp/shokatu.nl.html'},
@@ -569,7 +569,8 @@ const dayVal=(i,f)=>{const u=userVal(i,f);if(u!==null)return u;const c=claudeVal
 const isAdj=(i,f)=>userVal(i,f)===null&&claudeVal(i,f)!==null&&claudeVal(i,f)!==DAYS[i][f];
 const dayNote=i=>dayVal(i,'note');
 const dayLocs=i=>{const l=dayLoc(i);return [l,...DAYS[i].also.filter(x=>x!==l)]};
-const ideasFor=loc=>[...(IDEAS[loc]||[]),...Object.values(S.extra).filter(e=>e.loc===loc).sort((a,b)=>(a.at||0)-(b.at||0))];
+const ideasFor=loc=>[...(IDEAS[loc]||[]),...WEN.filter(w=>w.loc===loc).map(wensItem)];
+const wensItem=w=>({id:'wens-'+w.id,wid:w.id,loc:w.loc,c:'wens',t:w.t,x:'',by:w.by||'',wens:true,day:w.day||'',part:w.part||''});
 const mapUrl=(it)=>{const q=it.q||(it.t+' '+L[it.loc].n);return L[it.loc].kr?'https://map.naver.com/p/search/'+encodeURIComponent(q):'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)};
 const who=id=>id&&S.names[id]?S.names[id]:'';
 function fmtAt(t){if(!t)return'';const d=new Date(t);return d.getDate()+' '+MN[d.getMonth()]}
@@ -631,7 +632,7 @@ function isAltAt(it,i,p){const ks=ideaKeys(it.t);const txt=(p==='n'?dayNote(i):d
 function planInfo(it){const out=[];DAYS.forEach((_,i)=>{if(!dayLocs(i).includes(it.loc))return;const p=partOf(it,i);if(p)out.push({i,p,alt:isAltAt(it,i,p)});else{const ks=ideaKeys(it.t);const nt=(dayNote(i)||'').toLowerCase();if(ks.length&&ks.some(k=>nt.includes(k))&&/alternatief|idee|optione/.test(nt))out.push({i,p:'n',alt:true})}});return out}
 const PL={o:'ochtend',m:'middag',a:'avond',n:'dagtocht'};
 function dlab(i){const d=pd(DAYS[i].d);return WD[d.getDay()].slice(0,2)+' '+d.getDate()+' '+MN[d.getMonth()]}
-function missedOf(it){if(S.checks[it.id]||it.c==='p')return [];return planInfo(it).filter(x=>x.i<cur&&!x.alt&&x.p!=='n'&&DAYS[x.i].d<today)}
+function missedOf(it){if(it.wens||S.checks[it.id]||it.c==='p')return [];return planInfo(it).filter(x=>x.i<cur&&!x.alt&&x.p!=='n'&&DAYS[x.i].d<today)}
 function infoLine(it){if(it.own)return '';const ms=missedOf(it);const msI=new Set(ms.map(x=>x.i));const pi=planInfo(it).filter(x=>x.i!==cur&&!msI.has(x.i));const here=planInfo(it).find(x=>x.i===cur);let h='';
  if(ms.length)h+='Stond op '+ms.slice(-2).map(x=>dlab(x.i)+', '+PL[x.p]).join('; ')+' · niet afgevinkt';
  if(here&&here.alt)h+=(h?' · ':'')+(here.p==='n'?'In plaats van het geplande dagprogramma':'Alternatief in het programma van vandaag');
@@ -640,23 +641,23 @@ function infoLine(it){if(it.own)return '';const ms=missedOf(it);const msI=new Se
  if(alt.length&&!fixed.length)h+=(h?' · ':'')+'Alternatief op '+alt.slice(0,2).map(x=>dlab(x.i)+', '+PL[x.p]).join('; ');
  return h}
 const PO='omna';
-function planList(it){return it.own?[]:planInfo(it).slice().sort((a,b)=>a.i-b.i||PO.indexOf(a.p)-PO.indexOf(b.p))}
-function planText(it,x,ms){return (x.i===cur?'vandaag':dlab(x.i))+(x.p==='n'?' (optie)':', '+PL[x.p])+(x.alt?' (alternatief)':'')+(ms.has(x.i)?' (niet gedaan)':'')}
+function wensPlan(it){const st=WST[it.wid];if(!st||st.status!=='gepland'||!st.date)return [];const i=DAYS.findIndex(x=>x.d===st.date);return i<0?[]:[{i,p:PL[st.part]&&st.part!=='n'?st.part:'',alt:false}]}
+function planList(it){if(it.wens)return wensPlan(it);return it.own?[]:planInfo(it).slice().sort((a,b)=>a.i-b.i||PO.indexOf(a.p)-PO.indexOf(b.p))}
+function planText(it,x,ms){return (x.i===cur?'vandaag':dlab(x.i))+(x.p===''?'':x.p==='n'?' (optie)':', '+PL[x.p])+(x.alt?' (alternatief)':'')+(ms.has(x.i)?' (niet gedaan)':'')}
 function planLine(it){const pl=planList(it);if(!pl.length)return '';const ms=new Set(missedOf(it).map(x=>x.i));return 'Ingepland: '+pl.map(x=>planText(it,x,ms)).join('; ')}
 function stemAvg(id){const o=STEM[id];if(!o)return 0;const v=Object.values(o).filter(n=>n>0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}
-function groupHtml(list,locs){const ws=WEN.filter(w=>(locs||[]).includes(w.loc));if(!list.length&&!ws.length)return '';
+function groupHtml(list,locs){if(!list.length)return '';
  const pl=[],np=[];for(const it of list){if(it.c==='p'&&!it.own)continue;const p=planList(it);if(p.length)pl.push([it,p[0].i*10+PO.indexOf(p[0].p)]);else np.push(it)}
- pl.sort((a,b)=>a[1]-b[1]);np.sort((a,b)=>(b.own?1:0)-(a.own?1:0)||stemAvg(b.id)-stemAvg(a.id)||a.t.localeCompare(b.t,'nl'));let h='';
+ pl.sort((a,b)=>a[1]-b[1]);np.sort((a,b)=>stemAvg(b.id)-stemAvg(a.id)||(b.wens?1:0)-(a.wens?1:0)||a.t.localeCompare(b.t,'nl'));let h='';
  if(pl.length)h+=`<h3 class="grp">Ingepland (${pl.length})</h3><div class="list">${pl.map(([i])=>card(i)).join('')}</div>`;
- if(ws.length)h+=`<h3 class="grp">Wensen</h3>${ws.map(w=>wensCard(w,false)).join('')}`;
- if(np.length)h+=`<h3 class="grp">Niet ingepland (${np.length})</h3><p class="small">Eigen ideeën bovenaan, daarna op volgorde van gewicht.</p><div class="list">${np.map(i=>card(i)).join('')}</div>`;
+ if(np.length)h+=`<h3 class="grp">Niet ingepland (${np.length})</h3><p class="small">Op volgorde van gewicht. Claude kiest hier eerst uit bij het bijplannen.</p><div class="list">${np.map(i=>card(i)).join('')}</div>`;
  return h}
 const CARD={};
 function card(it,pre){
  const c=S.checks[it.id],nm=c?who(c.by):'';CARD[it.id]={it,pre};
  return `<article class="idea tap${c?' done':''}" data-open="${esc(it.id)}" tabindex="0" role="button" aria-haspopup="dialog"><button class="ck" data-id="${esc(it.id)}" aria-pressed="${!!c}" aria-label="${c?'Gedaan, klik om te herstellen':'Afvinken als gedaan'}: ${esc(it.t)}"${S.canWrite?'':' disabled'}>済</button>
  <div><h3><span class="cd c-${esc(it.c)}"></span>${esc(it.t)}</h3>
- <div class="sub">${c?`<span>Gedaan${nm?' door '+esc(nm):''}</span>`:''}${it.own?`<span class="plan">Eigen idee${it.by?' van '+esc(it.by):''}</span>`:''}${(()=>{const l=planLine(it);return l?`<span class="plan">${esc(l)}</span>`:''})()}</div></div><span class="rt">${it.own?'':(()=>{const a=stemAvg(it.id),n=Math.round(a);return `<span class="${a?'':'leeg'}" aria-label="${a?'Gewicht '+a.toFixed(1).replace('.',',')+' van 3':'Nog geen gewicht'}">${'★'.repeat(n)}${'☆'.repeat(3-n)}</span>`})()}<span class="chev" aria-hidden="true">›</span></span></article>`}
+ <div class="sub">${c?`<span>Gedaan${nm?' door '+esc(nm):''}</span>`:''}${it.wens?`<span class="plan">Wens${it.by?' van '+esc(it.by):''}${(()=>{const st=WST[it.wid];return st&&st.status==='past-niet'?' · past niet':(!planList(it).length?' · nog niet ingepland':'')})()}</span>`:''}${(()=>{const l=planLine(it);return l?`<span class="plan">${esc(l)}</span>`:''})()}</div></div><span class="rt">${(()=>{const a=stemAvg(it.id),n=Math.round(a);return `<span class="${a?'':'leeg'}" aria-label="${a?'Gewicht '+a.toFixed(1).replace('.',',')+' van 3':'Nog geen gewicht'}">${'★'.repeat(n)}${'☆'.repeat(3-n)}</span>`})()}<span class="chev" aria-hidden="true">›</span></span></article>`}
 const hasMap=it=>it.q!==undefined||it.c!=='p';
 const infoUrl=it=>{const q=(it.q||it.t)+' '+L[it.loc].n;return L[it.loc].kr?'https://search.naver.com/search.naver?query='+encodeURIComponent(q):'https://www.google.com/search?q='+encodeURIComponent(q)};
 let SHEET=null,SHEETF=null;
@@ -669,13 +670,13 @@ function renderSheet(){if(!SHEET)return;const e=CARD[SHEET];if(!e){closeSheet();
  const gw=it.own?'':(me&&code?`<div class="gwrow" role="group" aria-label="Hoe graag?">${[3,2,1].map(v=>`<button class="gwb${mine===v?' on':''}" data-gw="${v}" aria-pressed="${mine===v}">${GW[v]}</button>`).join('')}</div>`
   :`<form class="gwlog" id="gwlog"><input name="naam" placeholder="Je naam" maxlength="30" value="${esc(me)}" required><input name="code" placeholder="Code" required autocomplete="off"><button class="btn" type="submit">Ok</button></form>`)
   +(others.length?`<p class="gwo">${others.map(([n,v])=>esc(n)+': '+esc(GW[v]||'')).join(' · ')}</p>`:'')+(STEMMSG?`<p class="gwo">${esc(STEMMSG)}</p>`:'');
- document.getElementById('shbody').innerHTML=`<p class="shcat"><span class="cd c-${esc(it.c)}"></span>${esc(CATS[it.c]||'')} · ${esc(L[it.loc].n)}</p>
+ document.getElementById('shbody').innerHTML=`<p class="shcat"><span class="cd c-${esc(it.c)}"></span>${esc(CATN[it.c]||'')}${it.wens&&it.by?' van '+esc(it.by):''} · ${esc(L[it.loc].n)}</p>
  <h2 id="shtitle">${esc(it.t)}</h2>${it.x?`<p class="shtext">${esc(it.x)}</p>`:''}
- <p class="shlinks">${hasMap(it)?`<a href="${mapUrl(it)}" target="_blank" rel="noopener">Kaart</a>`:''}<a href="${infoUrl(it)}" target="_blank" rel="noopener">Meer info</a>${it.own&&S.canWrite?`<button class="lnk" id="shdel">Verwijderen</button>`:''}</p>
- <h4>Ingepland</h4>${pl.length?`<ul class="shwhen">${pl.map(x=>`<li${x.i===cur?' class="nu"':''}>${esc(planText(it,x,ms))}</li>`).join('')}</ul>`:`<p class="shnone">Nog niet ingepland.</p>`}
+ <p class="shlinks">${hasMap(it)?`<a href="${mapUrl(it)}" target="_blank" rel="noopener">Kaart</a>`:''}<a href="${infoUrl(it)}" target="_blank" rel="noopener">Meer info</a>${it.wens&&WAPI==='ok'?`<button class="lnk" id="shdel">${WCONF===it.wid?'Echt verwijderen?':'Verwijderen'}</button>`:''}</p>
+ <h4>Ingepland</h4>${pl.length?`<ul class="shwhen">${pl.map(x=>`<li${x.i===cur?' class="nu"':''}>${esc(planText(it,x,ms))}</li>`).join('')}</ul>`:`<p class="shnone">${esc(it.wens?wStat(WEN.find(w=>w.id===it.wid)||{}):'Nog niet ingepland.')}</p>`}
  ${it.own?'':`<h4>Hoe graag?</h4>${gw}`}
  ${c?`<p class="shdone">Gedaan${nm?' door '+esc(nm):''}${c.at?' op '+esc(fmtAt(c.at)):''}</p>`:''}`;
- const d=document.getElementById('shdel');if(d)d.onclick=()=>{closeSheet();delExtra(it.id)};
+ const d=document.getElementById('shdel');if(d)d.onclick=()=>{if(WCONF!==it.wid){WCONF=it.wid;renderSheet();return}WCONF='';closeSheet();wensPost({action:'delete',id:it.wid})};
  document.querySelectorAll('#shbody [data-gw]').forEach(b=>b.onclick=()=>{const v=+b.dataset.gw;stemPost(it.id,mine===v?0:v)});
  const f=document.getElementById('gwlog');if(f)f.onsubmit=ev=>{ev.preventDefault();const fd=new FormData(f);lsSet('jk-naam',String(fd.get('naam')||'').trim());lsSet('jk-code',String(fd.get('code')||'').trim());STEMMSG='';renderSheet()};
 }
@@ -707,15 +708,18 @@ function renderIdeas(){
  document.querySelectorAll('#ideas [data-del]').forEach(b=>b.onclick=()=>delExtra(b.dataset.del));
 }
 function renderAdd(){
- const el=document.getElementById('addbox');if(!S.canWrite||dayLoc(cur)==='flight'){el.innerHTML='';return}
- el.innerHTML=adding?`<form class="panel" id="addf"><label>Eigen idee voor ${esc(L[dayLoc(cur)].n)}<input id="aT" maxlength="80" required placeholder="Bijv. sake-proeverij bij de brouwerij"></label>
- <label>Soort<select id="aC">${Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
- <label>Toelichting (optioneel)<textarea id="aX" maxlength="300"></textarea></label>
- <div class="row"><button class="btn pri" type="submit">Toevoegen</button><button class="btn" type="button" id="aCancel">Annuleren</button></div></form>`
- :`<div class="row" style="margin-top:14px"><button class="btn" id="aOpen">+ Eigen idee toevoegen</button></div>`;
- el.querySelector('#aOpen')?.addEventListener('click',()=>{adding=true;renderAdd();el.querySelector('#aT').focus()});
- el.querySelector('#aCancel')?.addEventListener('click',()=>{adding=false;renderAdd()});
- el.querySelector('#addf')?.addEventListener('submit',e=>{e.preventDefault();addExtra(el.querySelector('#aT').value.trim(),el.querySelector('#aC').value,el.querySelector('#aX').value.trim())});
+ const el=document.getElementById('addbox');const loc=dayLoc(cur);if(loc==='flight'){el.innerHTML='';return}
+ if(!adding){el.innerHTML=`${wmsg?`<p class="wmsg">${esc(wmsg)}</p>`:''}<div class="row" style="margin-top:14px"><button class="btn" id="aOpen">+ Wens toevoegen</button></div>`;el.querySelector('#aOpen').onclick=()=>{adding=true;wmsg='';renderAdd();el.querySelector('#aT').focus()};return}
+ const idx=DAYS.map((_,i)=>i).filter(i=>dayLoc(i)===loc),code=lsGet('jk-code'),naam=lsGet('jk-naam');
+ el.innerHTML=`<form class="panel" id="addf"><label>Wens voor ${esc(L[loc].n)}<input id="aT" maxlength="200" required placeholder="Bijv. sake-proeverij in Fushimi"></label>
+ <label>Voorkeursdag (optioneel)<select id="aD"><option value="">Maakt niet uit</option>${idx.map(i=>`<option value="${DAYS[i].d}"${i===cur?' selected':''}>${dlab(i)}</option>`).join('')}</select></label>
+ <label>Dagdeel (optioneel)<select id="aP"><option value="">Maakt niet uit</option><option value="o">Ochtend</option><option value="m">Middag</option><option value="a">Avond</option></select></label>
+ ${code&&naam?'':`<label>Je naam<input id="aN" maxlength="30" required value="${esc(naam)}"></label><label>Code<input id="aK" required autocomplete="off"></label>`}
+ <p class="small">De wens is voor iedereen zichtbaar, iedereen kan erop stemmen, en Claude plant hem in waar het past.</p>
+ <div class="row"><button class="btn pri" type="submit">Toevoegen</button><button class="btn" type="button" id="aCancel">Annuleren</button></div></form>`;
+ el.querySelector('#aCancel').onclick=()=>{adding=false;renderAdd()};
+ el.querySelector('#addf').onsubmit=e=>{e.preventDefault();const n=el.querySelector('#aN'),k=el.querySelector('#aK');if(n)lsSet('jk-naam',n.value.trim());if(k)lsSet('jk-code',k.value.trim());
+  const t=el.querySelector('#aT').value.trim();if(!t)return;adding=false;wensPost({action:'add',wens:{loc,t,day:el.querySelector('#aD').value,part:el.querySelector('#aP').value,by:lsGet('jk-naam')}}).then(()=>renderAdd())};
 }
 let WEN=[],WST={},WAPI='laden';const WOPEN=new Set();let wmsg='',WCONF='';
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
