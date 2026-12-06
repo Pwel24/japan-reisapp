@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Japan & Korea reisapp v2.14</title>
+<title>Japan & Korea reisapp v2.15</title>
 <meta name="theme-color" content="#1d2b53">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -90,6 +90,7 @@ h2{font-size:18px;margin:22px 0 8px}
 .plan{flex-basis:100%;color:var(--ink);font-weight:500}
 .wens{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:10px 12px;border:1px dashed var(--shu);border-radius:12px;margin-bottom:8px;background:var(--card)}
 .ws{font-size:13px;color:var(--mute);margin-top:2px}.wdel{border:0;background:none;font-size:22px;line-height:1;color:var(--mute);min-width:44px;min-height:44px;cursor:pointer}
+.wconf{margin-top:8px;font-size:14px;display:grid;gap:8px}.wconf span{display:flex;gap:8px;flex-wrap:wrap}
 .wmsg{font-size:14px;color:var(--shu);font-weight:500}
 .cities{display:grid;gap:8px}.city{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px}
 .city summary{cursor:pointer;min-height:52px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:8px 0}
@@ -130,7 +131,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.14</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
+<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v2.15</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
 <main class="wrap">
   <section class="ticket" id="ticket" aria-live="polite"></section>
   <section id="ideas"></section>
@@ -634,12 +635,12 @@ function renderAdd(){
  el.querySelector('#aCancel')?.addEventListener('click',()=>{adding=false;renderAdd()});
  el.querySelector('#addf')?.addEventListener('submit',e=>{e.preventDefault();addExtra(el.querySelector('#aT').value.trim(),el.querySelector('#aC').value,el.querySelector('#aX').value.trim())});
 }
-let WEN=[],WST={},WAPI='laden';const WOPEN=new Set();let wmsg='';
+let WEN=[],WST={},WAPI='laden';const WOPEN=new Set();let wmsg='',WCONF='';
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function dlabD(d){const i=DAYS.findIndex(x=>x.d===d);return i>=0?dlab(i):d}
 function wStat(w){const st=WST[w.id];if(st&&st.status==='gepland'&&st.date)return 'Ingepland: '+dlabD(st.date)+(st.part&&PL[st.part]?', '+PL[st.part]:'');if(st&&st.status==='past-niet')return 'Past niet'+(st.reden?': '+st.reden:'');
  return 'Nog niet ingepland'+(w.day?' · voorkeur '+dlabD(w.day)+(w.part&&PL[w.part]?', '+PL[w.part]:''):(w.part&&PL[w.part]?' · voorkeur '+PL[w.part]:''))}
-function wensCard(w,del){return `<div class="wens"><div><b>${esc(w.t)}</b><div class="ws">${esc(wStat(w))}${w.by?' · '+esc(w.by):''}</div></div>${del&&WAPI==='ok'?`<button class="wdel" data-wdel="${esc(w.id)}" aria-label="Wens verwijderen">×</button>`:''}</div>`}
+function wensCard(w,del){const conf=del&&WCONF===w.id;return `<div class="wens"><div><b>${esc(w.t)}</b><div class="ws">${esc(wStat(w))}${w.by?' · '+esc(w.by):''}</div>${conf?`<div class="wconf">Wens ‘${esc(w.t)}’${w.by?' van '+esc(w.by):''} verwijderen?<span><button class="btn pri" data-wyes="${esc(w.id)}">Ja, verwijderen</button><button class="btn" data-wno="1">Nee</button></span></div>`:''}</div>${del&&WAPI==='ok'&&!conf?`<button class="wdel" data-wdel="${esc(w.id)}" aria-label="Wens verwijderen">×</button>`:''}</div>`}
 function locsInTrip(){const seen=[];DAYS.forEach((_,i)=>{const l=dayLoc(i);if(l!=='flight'&&!seen.includes(l))seen.push(l)});return seen}
 function renderOverview(){const el=document.getElementById('overview');if(el.contains(document.activeElement)&&document.activeElement.matches('input,select,textarea'))return;
  const code=lsGet('jk-code'),naam=lsGet('jk-naam');
@@ -659,7 +660,9 @@ function renderOverview(){const el=document.getElementById('overview');if(el.con
   </div></details>`}).join('')}</div>`;
  el.querySelectorAll('details.city').forEach(d=>d.addEventListener('toggle',()=>{d.open?WOPEN.add(d.dataset.city):WOPEN.delete(d.dataset.city)}));
  el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const i=DAYS.findIndex((_,j)=>dayLoc(j)===b.dataset.l);if(i>=0){go(i);scrollTo({top:0,behavior:'smooth'})}});
- el.querySelectorAll('[data-wdel]').forEach(b=>b.onclick=()=>wensPost({action:'delete',id:b.dataset.wdel}));
+ el.querySelectorAll('[data-wdel]').forEach(b=>b.onclick=()=>{WCONF=b.dataset.wdel;wmsg='';renderOverview()});
+ el.querySelectorAll('[data-wyes]').forEach(b=>b.onclick=()=>{const id=b.dataset.wyes;WCONF='';wensPost({action:'delete',id})});
+ el.querySelectorAll('[data-wno]').forEach(b=>b.onclick=()=>{WCONF='';renderOverview()});
  el.querySelectorAll('form.wform').forEach(f=>f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f);if(fd.get('code')){lsSet('jk-code',String(fd.get('code')).trim());lsSet('jk-naam',String(fd.get('naam')||'').trim())}
   wensPost({action:'add',wens:{loc:f.dataset.loc,t:String(fd.get('t')||'').trim(),day:fd.get('day')||'',part:fd.get('part')||'',by:lsGet('jk-naam')}})});
 }
