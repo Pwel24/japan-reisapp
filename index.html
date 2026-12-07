@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Japan & Korea reisapp v3.7</title>
+<title>Japan &amp; Korea reisapp v3.8</title>
 <meta name="theme-color" content="#1d2b53">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -161,16 +161,30 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
 @media(max-width:480px){.stamp{width:84px;height:84px;font-size:22px}.stamp.sm{font-size:17px}.ovr{grid-template-columns:minmax(0,1fr) 80px 46px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .kopie{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fff4d6;color:#5a4300;font-size:14px}.kopie a{color:inherit}
+.inst{margin:12px 0 0;padding:12px 14px;border-radius:12px;border:1.5px solid var(--shu);background:var(--card);font-size:14px;display:grid;gap:6px}.inst[hidden]{display:none}.inst>b{font-size:15px}.inst .row{margin-top:4px}
+body:not([data-tab=dag]) .inst{display:none}
+#installgids h2{margin:0}#installgids details{border:1px solid var(--line);border-radius:12px;padding:0 14px;margin-top:8px;background:var(--card)}#installgids summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center}#installgids details>div{padding:0 0 12px;font-size:15px}#installgids ul{margin:4px 0;padding-left:20px}#installgids li{margin:4px 0}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v3.7</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
+<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v3.8</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
 <main class="wrap">
  <p class="kopie" id="kopie" hidden>Dit is een kopie binnen Claude. Avondtips en wensen werken alleen in de webapp: <a href="https://japan-reisapp.pwel24.workers.dev/" target="_blank" rel="noopener">japan-reisapp.pwel24.workers.dev</a></p>
+ <div class="inst" id="inst" hidden></div>
  <div class="view" id="v-dag"><section class="ticket" id="ticket" aria-live="polite"></section></div>
  <div class="view" id="v-ideeen" hidden><section id="ideas"></section><section id="addbox"></section></div>
  <div class="view" id="v-steden" hidden><section id="overview"></section></div>
  <div class="view" id="v-info" hidden><section id="praktisch"></section>
+<section id="installgids">
+  <div class="gh"><h2>App op je beginscherm</h2></div>
+  <details><summary>Zo zet je de reisapp op je telefoon</summary><div><ul>
+   <li><b>iPhone:</b> open japan-reisapp.pwel24.workers.dev in Safari. Tik op het deelicoon (vierkantje met pijl omhoog; staat het er niet, tik dan eerst op ‘•••’) en kies <b>Zet op beginscherm</b>. Laat ‘Open als webapp’ aan staan.</li>
+   <li>Kwam je via een link in WhatsApp of mail? Open de pagina dan eerst in Safari; vanuit zo’n ingebouwde browser kan het niet.</li>
+   <li><b>Android:</b> in Chrome op ⋮ en dan <b>App installeren</b> of <b>Toevoegen aan startscherm</b>.</li>
+   <li><b>Let op, iPhone:</b> de app op het beginscherm bewaart vinkjes, je naam en code apart van Safari. Zet hem er dus op vóór je gaat afvinken, en gebruik daarna alleen het icoon.</li>
+   <li>Eenmaal geopend werkt de app ook zonder internet; tips en wensen worden bijgewerkt zodra je weer verbinding hebt.</li>
+  </ul></div></details>
+</section>
 <section id="ovgids">
   <div class="gh"><h2>OV-gids</h2></div>
   <p class="small">Prijzen per persoon, gecontroleerd in december 2026. Check ze vlak voor vertrek nog eens; tarieven en regels veranderen regelmatig.</p>
@@ -822,6 +836,27 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!
 document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));setTab(TAB,true);
 addEventListener('keydown',e=>{if(SHEET||e.target.closest('input,textarea,select'))return;if(e.key==='ArrowLeft')go(cur-1);if(e.key==='ArrowRight')go(cur+1)});
 }
+</script>
+<script>
+(()=>{try{
+ const host=/workers\.dev$|^localhost$|^127\./.test(location.hostname);
+ const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const KEY='jk-install-weg';let weg=false;try{weg=!!localStorage.getItem(KEY)}catch(e){}
+ const el=document.getElementById('inst');let dp=null;
+ const hide=()=>{el.hidden=true};
+ function show(kind){if(!host||sa||weg||!el)return;
+  el.innerHTML=kind==='ios'
+   ?'<b>Zet de app op je beginscherm</b><span>Tik in Safari op het deelicoon (vierkantje met pijl omhoog; zie je het niet, tik dan eerst op ‘•••’) en kies <b>Zet op beginscherm</b>. Laat ‘Open als webapp’ aan staan.</span><span class="small">Doe dit vóór je gaat afvinken: de app op het beginscherm bewaart vinkjes apart van Safari. Gebruik daarna alleen het icoon.</span><div class="row"><button class="btn" id="instx">Niet meer tonen</button></div>'
+   :'<b>Zet de app op je beginscherm</b><span>Dan opent hij als een gewone app, ook zonder internet.</span><div class="row"><button class="btn pri" id="instgo">Installeren</button><button class="btn" id="instx">Niet nu</button></div>';
+  el.hidden=false;
+  el.querySelector('#instx').onclick=()=>{try{localStorage.setItem(KEY,'1')}catch(e){}hide()};
+  const g=el.querySelector('#instgo');if(g)g.onclick=async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;hide()};
+ }
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;show('prompt')});
+ addEventListener('appinstalled',()=>{dp=null;hide()});
+ if(ios)show('ios');
+}catch(e){}})();
 </script>
 </body>
 </html>
