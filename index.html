@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Japan & Korea reisapp v3.7</title>
+<title>Japan & Korea reisapp v3.8</title>
 <meta name="theme-color" content="#1d2b53">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -164,7 +164,7 @@ details.done-box summary{cursor:pointer;font-weight:700;padding:8px 0;min-height
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v3.7</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
+<header class="top"><div class="wrap toprow"><span class="brand">Japan & Korea 2027 · v3.8</span><span class="sync" id="sync"><span class="dot"></span><span>verbinden…</span></span></div></header>
 <main class="wrap">
  <p class="kopie" id="kopie" hidden>Dit is een kopie binnen Claude. Avondtips en wensen werken alleen in de webapp: <a href="https://japan-reisapp.pwel24.workers.dev/" target="_blank" rel="noopener">japan-reisapp.pwel24.workers.dev</a></p>
  <div class="view" id="v-dag"><section class="ticket" id="ticket" aria-live="polite"></section></div>
@@ -765,8 +765,8 @@ function renderAuto(){const el=document.getElementById('autost');if(!el)return;i
 function renderPraktisch(){const el=document.getElementById('praktisch');const locs=dayLocs(cur).filter(l=>l!=='flight');const ps=locs.flatMap(ideasFor).filter(x=>x.c==='p');
  el.innerHTML=ps.length?`<h2>Praktisch · ${locs.map(l=>esc(L[l].n)).join(' en ')}</h2><p class="small">${dlab(cur)}</p><div class="list">${ps.map(i=>card(i)).join('')}</div>`:'';
  el.querySelectorAll('.ck').forEach(b=>b.onclick=()=>toggle(b.dataset.id))}
-let TAB=(()=>{const t=lsGet('jk-tab');return ['dag','ideeen','steden','info'].includes(t)?t:'dag'})();
-function setTab(t,keep){TAB=t;document.body.dataset.tab=t;lsSet('jk-tab',t);document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+t);document.querySelectorAll('.tabbar button').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});if(!keep)scrollTo({top:0})}
+let TAB='dag';
+function setTab(t,keep){TAB=t;document.body.dataset.tab=t;document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+t);document.querySelectorAll('.tabbar button').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});if(!keep)scrollTo({top:0})}
 function renderAll(){renderAuto();renderTicket();renderIdeas();renderAdd();renderOverview();renderPraktisch()}
 function renderLive(){if(!editing)renderTicket();renderIdeas();if(!adding)renderAdd();renderOverview();renderPraktisch()}
 function go(i){if(i<0||i>=DAYS.length)return;cur=i;editing=false;adding=false;const D=DAYS[i].d.replace(/-/g,'');try{history.replaceState(null,'','#d'+D)}catch(e){location.hash='d'+D}renderAll()}
